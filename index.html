@@ -28,6 +28,21 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+        /* Absolute Non-Wrapping & Shrinking Rules for Zoom Safety */
+        .tabs-container {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            overflow-x: auto !important;
+            white-space: nowrap !important;
+        }
+        
+        /* Enforce all child elements within the tabs container to maintain original size on any zoom */
+        .tabs-container * {
+            flex-shrink: 0 !important;
+            white-space: nowrap !important;
+        }
+
         .draggable-slot { cursor: grab; }
         .draggable-slot:active { cursor: grabbing; }
         .drag-over { background-color: #f8fafc !important; border: 2px dashed #3b82f6 !important; }
@@ -49,12 +64,12 @@
                     <i data-lucide="calendar-range" class="w-8 h-8"></i>
                 </div>
                 <div>
-                    <h1 class="text-xl font-bold tracking-tight">wedoIT™Solutions Smart Scheduler</h1>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight">wedoIT™Solutions Smart Scheduler</h1>
                     <p class="text-xs text-blue-200 flex items-center gap-1"><i data-lucide="cpu" class="w-3 h-3"></i> Enterprise Phase 3: Automated AI Engine</p>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <button onclick="loadDemoData()" class="bg-blue-800 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold border border-blue-700 transition flex items-center gap-1.5">
+                <button onclick="loadDemoDataTrigger()" class="bg-blue-800 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold border border-blue-700 transition flex items-center gap-1.5">
                     <i data-lucide="database" class="w-3.5 h-3.5"></i> Load Demo Data
                 </button>
                 <button onclick="clearAllData()" class="bg-red-800/80 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
@@ -70,45 +85,45 @@
         <!-- Interactive Status & Stats Alert Bar (Click to open Dashboards) -->
         <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
             <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:bg-blue-50 transition group" onclick="openDashboard('teachers')">
-                <div><p class="text-[10px] text-slate-500 font-medium uppercase group-hover:text-blue-600 transition">Teachers Dashboard</p><h4 class="text-lg font-bold text-slate-900" id="stat-teachers-count">0</h4></div>
-                <div class="p-1.5 bg-blue-100 text-blue-600 rounded-lg group-hover:bg-blue-600 group-hover:text-white transition"><i data-lucide="users" class="w-5 h-5"></i></div>
+                <div class="min-w-0"><p class="text-[9px] sm:text-[10px] text-slate-500 font-medium uppercase group-hover:text-blue-600 transition truncate">Teachers</p><h4 class="text-base sm:text-lg font-bold text-slate-900" id="stat-teachers-count">0</h4></div>
+                <div class="p-1.5 bg-blue-100 text-blue-600 rounded-lg group-hover:bg-blue-600 group-hover:text-white transition shrink-0"><i data-lucide="users" class="w-4 h-4 sm:w-5 sm:h-5"></i></div>
             </div>
             <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:bg-indigo-50 transition group" onclick="openDashboard('sections')">
-                <div><p class="text-[10px] text-slate-500 font-medium uppercase group-hover:text-indigo-600 transition">Sections Dashboard</p><h4 class="text-lg font-bold text-slate-900" id="stat-sections-count">0</h4></div>
-                <div class="p-1.5 bg-indigo-100 text-indigo-600 rounded-lg group-hover:bg-indigo-600 group-hover:text-white transition"><i data-lucide="graduation-cap" class="w-5 h-5"></i></div>
+                <div class="min-w-0"><p class="text-[9px] sm:text-[10px] text-slate-500 font-medium uppercase group-hover:text-indigo-600 transition truncate">Sections</p><h4 class="text-base sm:text-lg font-bold text-slate-900" id="stat-sections-count">0</h4></div>
+                <div class="p-1.5 bg-indigo-100 text-indigo-600 rounded-lg group-hover:bg-indigo-600 group-hover:text-white transition shrink-0"><i data-lucide="graduation-cap" class="w-4 h-4 sm:w-5 sm:h-5"></i></div>
             </div>
             <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:bg-orange-50 transition group" onclick="openDashboard('rooms')">
-                <div><p class="text-[10px] text-slate-500 font-medium uppercase group-hover:text-orange-600 transition">Rooms Dashboard</p><h4 class="text-lg font-bold text-slate-900" id="stat-rooms-count">0</h4></div>
-                <div class="p-1.5 bg-orange-100 text-orange-600 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition"><i data-lucide="door-open" class="w-5 h-5"></i></div>
+                <div class="min-w-0"><p class="text-[9px] sm:text-[10px] text-slate-500 font-medium uppercase group-hover:text-orange-600 transition truncate">Rooms</p><h4 class="text-base sm:text-lg font-bold text-slate-900" id="stat-rooms-count">0</h4></div>
+                <div class="p-1.5 bg-orange-100 text-orange-600 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition shrink-0"><i data-lucide="door-open" class="w-4 h-4 sm:w-5 sm:h-5"></i></div>
             </div>
             <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:bg-emerald-50 transition group" onclick="openDashboard('schedules')">
-                <div><p class="text-[10px] text-slate-500 font-medium uppercase group-hover:text-emerald-600 transition">Schedule Metrics</p><h4 class="text-lg font-bold text-slate-900" id="stat-slots-count">0</h4></div>
-                <div class="p-1.5 bg-emerald-100 text-emerald-600 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition"><i data-lucide="calendar-check" class="w-5 h-5"></i></div>
+                <div class="min-w-0"><p class="text-[9px] sm:text-[10px] text-slate-500 font-medium uppercase group-hover:text-emerald-600 transition truncate">Schedules</p><h4 class="text-base sm:text-lg font-bold text-slate-900" id="stat-slots-count">0</h4></div>
+                <div class="p-1.5 bg-emerald-100 text-emerald-600 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition shrink-0"><i data-lucide="calendar-check" class="w-4 h-4 sm:w-5 sm:h-5"></i></div>
             </div>
             <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between col-span-2 md:col-span-1 cursor-pointer hover:bg-purple-50 transition group" onclick="openDashboard('compliance')">
-                <div><p class="text-[10px] text-slate-500 font-medium uppercase group-hover:text-purple-600 transition">Compliance Guard</p><h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5 mt-1" id="stat-conflict-badge"></h4></div>
-                <div class="p-1.5 bg-slate-100 text-slate-600 rounded-lg group-hover:bg-purple-600 group-hover:text-white transition"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+                <div class="min-w-0"><p class="text-[9px] sm:text-[10px] text-slate-500 font-medium uppercase group-hover:text-purple-600 transition truncate">Compliance Guard</p><h4 class="text-[11px] sm:text-xs font-bold text-slate-900 flex items-center gap-1 mt-1 truncate" id="stat-conflict-badge"></h4></div>
+                <div class="p-1.5 bg-slate-100 text-slate-600 rounded-lg group-hover:bg-purple-600 group-hover:text-white transition shrink-0"><i data-lucide="shield-check" class="w-4 h-4 sm:w-5 sm:h-5"></i></div>
             </div>
         </div>
 
         <!-- Main Layout Split -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="flex flex-col lg:flex-row gap-6 items-start">
             
-            <!-- LEFT SIDE CONTROLS PANEL (Inputs) -->
-            <div class="lg:col-span-4 space-y-4">
+            <!-- LEFT SIDE CONTROLS PANEL (Inputs) - Fully Fluid -->
+            <div class="w-full lg:w-[32%] xl:w-[28%] shrink-0 space-y-4">
                 
-                <!-- Advanced Scrollable Navigation Tabs -->
-                <div class="bg-white rounded-xl border border-slate-200 p-1.5 shadow-sm overflow-x-auto no-scrollbar flex gap-1 items-center snap-x">
-                    <button onclick="switchTab('allocator')" id="tab-btn-allocator" class="snap-start whitespace-nowrap px-3 py-2 text-xs font-bold rounded-lg text-white bg-blue-600 transition flex items-center gap-1.5"><i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Scheduler</button>
+                <!-- Advanced Scrollable Navigation Tabs with Absolute Non-Wrapping layout classes -->
+                <div class="tabs-container bg-white rounded-xl border border-slate-200 p-1.5 shadow-sm flex flex-row flex-nowrap gap-1 items-center snap-x">
+                    <button onclick="switchTab('allocator')" id="tab-btn-allocator" class="snap-start shrink-0 whitespace-nowrap px-3 py-2 text-xs font-bold rounded-lg text-white bg-blue-600 transition flex items-center gap-1.5"><i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Scheduler</button>
                     <div class="w-px h-6 bg-slate-200 mx-1 shrink-0"></div>
-                    <button onclick="switchTab('auto')" id="tab-btn-auto" class="snap-start whitespace-nowrap px-3 py-2 text-xs font-bold rounded-lg text-slate-600 hover:bg-slate-50 transition flex items-center gap-1.5"><i data-lucide="cpu" class="w-3.5 h-3.5 text-purple-500"></i> Auto-Gen</button>
+                    <button onclick="switchTab('auto')" id="tab-btn-auto" class="snap-start shrink-0 whitespace-nowrap px-3 py-2 text-xs font-bold rounded-lg text-slate-600 hover:bg-slate-50 transition flex items-center gap-1.5"><i data-lucide="cpu" class="w-3.5 h-3.5 text-purple-500"></i> Auto-Gen</button>
                     <div class="w-px h-6 bg-slate-200 mx-1 shrink-0"></div>
-                    <button onclick="switchTab('subjects')" id="tab-btn-subjects" class="snap-start whitespace-nowrap px-3 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-50 transition">Subjects</button>
-                    <button onclick="switchTab('teachers')" id="tab-btn-teachers" class="snap-start whitespace-nowrap px-3 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-50 transition">Teachers</button>
-                    <button onclick="switchTab('sections')" id="tab-btn-sections" class="snap-start whitespace-nowrap px-3 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-50 transition">Sections</button>
-                    <button onclick="switchTab('rooms')" id="tab-btn-rooms" class="snap-start whitespace-nowrap px-3 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-50 transition">Rooms</button>
-                    <button onclick="switchTab('bells')" id="tab-btn-bells" class="snap-start whitespace-nowrap px-3 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-50 transition">Bell Sched.</button>
-                    <button onclick="switchTab('data')" id="tab-btn-data" class="snap-start whitespace-nowrap px-3 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-50 transition"><i data-lucide="upload-cloud" class="w-3.5 h-3.5 inline"></i></button>
+                    <button onclick="switchTab('subjects')" id="tab-btn-subjects" class="snap-start shrink-0 whitespace-nowrap px-3 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-50 transition">Subjects</button>
+                    <button onclick="switchTab('teachers')" id="tab-btn-teachers" class="snap-start shrink-0 whitespace-nowrap px-3 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-50 transition">Teachers</button>
+                    <button onclick="switchTab('sections')" id="tab-btn-sections" class="snap-start shrink-0 whitespace-nowrap px-3 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-50 transition">Sections</button>
+                    <button onclick="switchTab('rooms')" id="tab-btn-rooms" class="snap-start shrink-0 whitespace-nowrap px-3 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-50 transition">Rooms</button>
+                    <button onclick="switchTab('bells')" id="tab-btn-bells" class="snap-start shrink-0 whitespace-nowrap px-3 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-50 transition">Bells</button>
+                    <button onclick="switchTab('data')" id="tab-btn-data" class="snap-start shrink-0 whitespace-nowrap px-3 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-50 transition"><i data-lucide="upload-cloud" class="w-3.5 h-3.5 inline"></i></button>
                 </div>
 
                 <!-- DYNAMIC PANELS -->
@@ -248,9 +263,9 @@
                 </div>
 
                 <!-- 5. SCHEDULER ALLOCATOR -->
-                <div id="panel-allocator" class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+                <div id="panel-allocator" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
                     <div class="border-b pb-3 border-slate-100">
-                        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2 text-sm sm:text-base">
                             <i data-lucide="calendar-plus" class="text-emerald-600 w-5 h-5"></i> Manual Schedule Allocator
                         </h3>
                     </div>
@@ -268,8 +283,8 @@
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1">Teacher</label>
                                 <div class="relative">
-                                    <select id="alloc-teacher" required class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg bg-slate-50 focus:ring-2 focus:ring-blue-500"></select>
-                                    <button type="button" onclick="autoSuggestTeacher()" class="absolute right-1 top-1 bottom-1 px-2 bg-blue-100 text-blue-700 hover:bg-blue-200 rounded text-[10px] font-bold flex items-center" title="Auto-Suggest Available Teacher">
+                                    <select id="alloc-teacher" required class="w-full text-sm pr-10 pl-3 py-2 border border-slate-200 rounded-lg bg-slate-50 focus:ring-2 focus:ring-blue-500"></select>
+                                    <button type="button" onclick="autoSuggestTeacher()" class="absolute right-1 top-1 bottom-1 px-1.5 bg-blue-100 text-blue-700 hover:bg-blue-200 rounded text-[10px] font-bold flex items-center" title="Auto-Suggest Available Teacher">
                                         <i data-lucide="sparkles" class="w-3 h-3"></i>
                                     </button>
                                 </div>
@@ -340,9 +355,9 @@
                 </div>
 
                 <!-- 6. DATA IMPORT TOOL & TEMPLATES -->
-                <div id="panel-data" class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4 hidden">
+                <div id="panel-data" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4 hidden">
                     <div class="border-b pb-3 border-slate-100">
-                        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2 text-sm sm:text-base">
                             <i data-lucide="hard-drive" class="text-blue-600 w-5 h-5"></i> Enterprise Data Manager
                         </h3>
                         <p class="text-[10px] text-slate-500 mt-1">Export the master template, fill it with your data across multiple sheets, and re-import it as a single Excel (.xlsx) file.</p>
@@ -350,7 +365,7 @@
 
                     <div class="bg-blue-50 rounded-lg p-3 border border-blue-100 space-y-2">
                         <h4 class="text-xs font-bold text-blue-900 flex items-center gap-1.5"><i data-lucide="folder-down" class="w-4 h-4"></i> Master Data Template</h4>
-                        <p class="text-[10px] text-blue-700">Download the unified Excel template. It includes clear instructions and specific sheets for Subjects, Teachers, Sections, Rooms, and Bell Schedule.</p>
+                        <p class="text-[10px] text-blue-700 text-justify">Download the unified Excel template. It includes clear instructions and specific sheets for Subjects, Teachers, Sections, Rooms, and Bell Schedule.</p>
                         <div class="flex gap-2 pt-1">
                             <button onclick="downloadMasterTemplate()" class="w-full bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm rounded-md py-2 text-[11px] font-bold transition flex justify-center items-center gap-1.5">
                                 <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Download Master Template (.xlsx)
@@ -367,22 +382,33 @@
                     </div>
                 </div>
 
+                <!-- INTELLIGENT CONFLICT CHECKS CONSOLE -->
+                <div class="bg-slate-900 rounded-xl border border-slate-800 p-4 shadow-sm space-y-3 relative overflow-hidden">
+                    <div class="absolute -right-8 -bottom-8 w-32 h-32 bg-blue-500 opacity-10 rounded-full blur-2xl"></div>
+                    <h3 class="font-bold text-white text-xs flex items-center gap-2">
+                        <i data-lucide="activity" class="text-blue-400 w-4 h-4"></i> wedoIT Engine Core
+                    </h3>
+                    <div id="conflict-console" class="space-y-2 max-h-40 overflow-y-auto pr-1 text-slate-300">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
             </div>
 
-            <!-- RIGHT SIDE DASHBOARD & VISUALIZATION -->
-            <div class="lg:col-span-8 space-y-4 flex flex-col h-full relative">
+            <!-- RIGHT SIDE DASHBOARD & VISUALIZATION - Fully Adaptive Container -->
+            <div class="w-full lg:flex-1 space-y-4 flex flex-col h-full min-w-0">
 
                 <!-- Preview Format Selector Tabs -->
-                <div class="bg-white rounded-xl border border-slate-200 p-2 shadow-sm flex flex-wrap justify-between items-center gap-3">
-                    <div class="flex space-x-1 overflow-x-auto no-scrollbar w-full sm:w-auto">
-                        <button onclick="switchView('classroom')" id="view-btn-classroom" class="whitespace-nowrap px-3 py-1.5 text-xs font-bold rounded-lg transition text-white bg-blue-600 shadow-sm"><i data-lucide="grid" class="inline w-3.5 h-3.5 mr-1"></i> Classrooms</button>
-                        <button onclick="switchView('teacher')" id="view-btn-teacher" class="whitespace-nowrap px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-600 hover:bg-slate-50"><i data-lucide="user" class="inline w-3.5 h-3.5 mr-1"></i> Teachers</button>
-                        <button onclick="switchView('room')" id="view-btn-room" class="whitespace-nowrap px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-600 hover:bg-slate-50"><i data-lucide="door-open" class="inline w-3.5 h-3.5 mr-1"></i> Rooms</button>
-                        <button onclick="switchView('master')" id="view-btn-master" class="whitespace-nowrap px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-600 hover:bg-slate-50"><i data-lucide="layout-grid" class="inline w-3.5 h-3.5 mr-1"></i> Master Grid</button>
+                <div class="bg-white rounded-xl border border-slate-200 p-2 shadow-sm flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+                    <div class="tabs-container flex flex-row flex-nowrap space-x-1 overflow-x-auto no-scrollbar w-full sm:w-auto pb-1 sm:pb-0">
+                        <button onclick="switchView('classroom')" id="view-btn-classroom" class="snap-start shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-bold rounded-lg transition text-white bg-blue-600 shadow-sm"><i data-lucide="grid" class="inline w-3.5 h-3.5 mr-1"></i> Classrooms</button>
+                        <button onclick="switchView('teacher')" id="view-btn-teacher" class="snap-start shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-600 hover:bg-slate-50"><i data-lucide="user" class="inline w-3.5 h-3.5 mr-1"></i> Teachers</button>
+                        <button onclick="switchView('room')" id="view-btn-room" class="snap-start shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-600 hover:bg-slate-50"><i data-lucide="door-open" class="inline w-3.5 h-3.5 mr-1"></i> Rooms</button>
+                        <button onclick="switchView('master')" id="view-btn-master" class="snap-start shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-600 hover:bg-slate-50"><i data-lucide="layout-grid" class="inline w-3.5 h-3.5 mr-1"></i> Master Grid</button>
                     </div>
                     
                     <!-- Universal Export Tools -->
-                    <div id="export-tools" class="export-btn-group flex bg-slate-100 rounded-lg border border-slate-200 p-1 gap-1 shrink-0">
+                    <div id="export-tools" class="export-btn-group flex bg-slate-100 rounded-lg border border-slate-200 p-1 gap-1 self-start sm:self-auto">
                         <button onclick="triggerExport('docx')" class="bg-white hover:bg-blue-50 text-blue-700 border border-slate-200 shadow-sm rounded-md px-2.5 py-1 text-[10px] font-bold" title="Word Document">DOCX</button>
                         <button onclick="triggerExport('xlsx')" class="bg-white hover:bg-emerald-50 text-emerald-700 border border-slate-200 shadow-sm rounded-md px-2.5 py-1 text-[10px] font-bold" title="Excel Spreadsheet">XLSX</button>
                         <button onclick="triggerExport('csv')" class="bg-white hover:bg-emerald-50 text-emerald-700 border border-slate-200 shadow-sm rounded-md px-2.5 py-1 text-[10px] font-bold" title="CSV Data">CSV</button>
@@ -391,27 +417,28 @@
                 </div>
 
                 <!-- 1. VIEWPORT: CLASSROOM / SECTION PROGRAM FORMAT -->
-                <div id="viewport-classroom" class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex-1">
+                <div id="viewport-classroom" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm flex-1 min-w-0">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-4 border-slate-100 mb-4">
-                        <div>
+                        <div class="min-w-0">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 flex items-center gap-1">Interactive Layout Visualizer</span>
-                            <h2 class="text-lg font-bold text-slate-900" id="classroom-selected-title">CLASSROOM PROGRAM</h2>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate" id="classroom-selected-title">CLASSROOM PROGRAM</h2>
                         </div>
-                        <select id="classroom-section-select" onchange="renderClassroomProgram()" class="text-sm px-3 py-1.5 border border-slate-200 rounded-lg bg-slate-50 focus:ring-2 focus:ring-blue-500"></select>
+                        <select id="classroom-section-select" onchange="renderClassroomProgram()" class="text-sm px-3 py-1.5 border border-slate-200 rounded-lg bg-slate-50 focus:ring-2 focus:ring-blue-500 w-full sm:w-auto max-w-full"></select>
                     </div>
 
-                    <div id="export-classroom" class="bg-white">
+                    <div id="export-classroom" class="bg-white min-w-0">
                         <div class="mb-4 text-center" style="display: none;" id="print-header-classroom">
                             <h4 style="margin: 0; font-size: 12px; font-weight: normal;">Republic of the Philippines</h4>
                             <h4 style="margin: 0; font-size: 14px; font-weight: bold;">Department of Education</h4>
                             <h2 style="margin-top: 10px; font-size: 18px; font-weight: bold;" id="doc-title-classroom">CLASSROOM PROGRAM</h2>
                         </div>
                         
-                        <div class="overflow-x-auto border border-slate-200 rounded-xl relative">
-                            <table class="w-full text-left text-xs border-collapse" style="width: 100%; border-collapse: collapse;">
+                        <!-- Scrollable Table Container for smaller widths -->
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl relative max-w-full">
+                            <table class="w-full text-left text-xs border-collapse min-w-[700px]" style="border-collapse: collapse;">
                                 <thead>
                                     <tr class="bg-slate-900 text-white text-center">
-                                        <th class="p-2 border border-slate-800 font-semibold text-left" style="border: 1px solid #000; padding: 6px;">TIME / PERIOD</th>
+                                        <th class="p-2 border border-slate-800 font-semibold text-left w-32" style="border: 1px solid #000; padding: 6px;">TIME / PERIOD</th>
                                         <th class="p-2 border border-slate-800 font-semibold" style="border: 1px solid #000; padding: 6px;">MONDAY</th>
                                         <th class="p-2 border border-slate-800 font-semibold" style="border: 1px solid #000; padding: 6px;">TUESDAY</th>
                                         <th class="p-2 border border-slate-800 font-semibold" style="border: 1px solid #000; padding: 6px;">WEDNESDAY</th>
@@ -426,8 +453,8 @@
                         <div class="mt-2 text-[10px] text-slate-500 text-right italic"><i data-lucide="mouse-pointer-click" class="inline w-3 h-3"></i> Drag and drop active blocks to reschedule.</div>
 
                         <!-- Formal Signatures Footer -->
-                        <div class="pt-8 mt-6 border-t border-slate-150 exclude-from-csv" style="margin-top: 40px;">
-                            <table style="width: 100%; border: none; text-align: center; font-size: 10px; border-collapse: collapse;">
+                        <div class="pt-8 mt-6 border-t border-slate-150 exclude-from-csv overflow-x-auto max-w-full">
+                            <table class="min-w-[700px] w-full" style="border: none; text-align: center; font-size: 10px; border-collapse: collapse;">
                                 <tr>
                                     <td style="border: none; vertical-align: bottom; width: 25%; padding: 5px;">
                                         <p class="text-slate-400" style="margin-bottom: 25px;">Prepared by:</p>
@@ -463,21 +490,21 @@
                 </div>
 
                 <!-- 2. VIEWPORT: TEACHER'S PROGRAM -->
-                <div id="viewport-teacher" class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex-1 hidden">
+                <div id="viewport-teacher" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm flex-1 hidden min-w-0">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-4 border-slate-100 mb-4">
-                        <div>
+                        <div class="min-w-0">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Instructor Workload</span>
-                            <h2 class="text-lg font-bold text-slate-900" id="teacher-selected-title">TEACHER'S PROGRAM</h2>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate" id="teacher-selected-title">TEACHER'S PROGRAM</h2>
                         </div>
-                        <select id="teacher-program-select" onchange="renderTeacherProgram()" class="text-sm px-3 py-1.5 border border-slate-200 rounded-lg bg-slate-50 focus:ring-2 focus:ring-blue-500"></select>
+                        <select id="teacher-program-select" onchange="renderTeacherProgram()" class="text-sm px-3 py-1.5 border border-slate-200 rounded-lg bg-slate-50 focus:ring-2 focus:ring-blue-500 w-full sm:w-auto max-w-full"></select>
                     </div>
-                    <div id="export-teacher" class="bg-white">
+                    <div id="export-teacher" class="bg-white min-w-0">
                         <div class="mb-4 text-center" style="display: none;" id="print-header-teacher">
                             <h4 style="margin: 0; font-size: 12px; font-weight: normal;">Republic of the Philippines</h4>
                             <h4 style="margin: 0; font-size: 14px; font-weight: bold;">Department of Education</h4>
                             <h2 style="margin-top: 10px; font-size: 18px; font-weight: bold;" id="doc-title-teacher">TEACHER'S PROGRAM</h2>
                         </div>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 bg-slate-50 border border-slate-100 p-3 rounded-xl text-xs text-slate-600 mb-4 exclude-from-csv" style="margin-bottom: 15px;">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 bg-slate-50 border border-slate-100 p-3 rounded-xl text-xs text-slate-600 mb-4 exclude-from-csv">
                             <table style="width: 100%; border: none; text-align: left; font-size: 11px;">
                                 <tr>
                                     <td style="border: none; padding: 2px;"><span class="text-slate-400 font-medium block">Specialization:</span> <strong class="text-slate-900" id="teacher-meta-major">N/A</strong></td>
@@ -486,11 +513,11 @@
                                 </tr>
                             </table>
                         </div>
-                        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                            <table class="w-full text-left text-xs border-collapse" style="width: 100%; border-collapse: collapse;">
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl relative max-w-full">
+                            <table class="w-full text-left text-xs border-collapse min-w-[700px]" style="width: 100%; border-collapse: collapse;">
                                 <thead>
                                     <tr class="bg-indigo-950 text-white text-center">
-                                        <th class="p-2 border border-indigo-900 font-semibold text-left" style="border: 1px solid #000; padding: 6px;">TIME / PERIOD</th>
+                                        <th class="p-2 border border-indigo-900 font-semibold text-left w-32" style="border: 1px solid #000; padding: 6px;">TIME / PERIOD</th>
                                         <th class="p-2 border border-indigo-900 font-semibold" style="border: 1px solid #000; padding: 6px;">MONDAY</th>
                                         <th class="p-2 border border-indigo-900 font-semibold" style="border: 1px solid #000; padding: 6px;">TUESDAY</th>
                                         <th class="p-2 border border-indigo-900 font-semibold" style="border: 1px solid #000; padding: 6px;">WEDNESDAY</th>
@@ -503,8 +530,8 @@
                         </div>
 
                         <!-- Formal Signatures Footer (Teachers Program) -->
-                        <div class="pt-8 mt-6 border-t border-slate-150 exclude-from-csv" style="margin-top: 40px;">
-                            <table style="width: 100%; border: none; text-align: center; font-size: 10px; border-collapse: collapse;">
+                        <div class="pt-8 mt-6 border-t border-slate-150 exclude-from-csv overflow-x-auto max-w-full">
+                            <table class="min-w-[700px] w-full" style="border: none; text-align: center; font-size: 10px; border-collapse: collapse;">
                                 <tr>
                                     <td style="border: none; vertical-align: bottom; width: 25%; padding: 5px;">
                                         <p class="text-slate-400" style="margin-bottom: 25px;">Prepared by:</p>
@@ -540,24 +567,24 @@
                 </div>
 
                 <!-- 3. VIEWPORT: ROOM UTILIZATION -->
-                <div id="viewport-room" class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex-1 hidden">
+                <div id="viewport-room" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm flex-1 hidden min-w-0">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-4 border-slate-100 mb-4">
-                        <div>
+                        <div class="min-w-0">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-orange-600">Facility Allocation</span>
-                            <h2 class="text-lg font-bold text-slate-900" id="room-selected-title">ROOM SCHEDULE</h2>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate" id="room-selected-title">ROOM SCHEDULE</h2>
                         </div>
-                        <select id="room-program-select" onchange="renderRoomProgram()" class="text-sm px-3 py-1.5 border border-slate-200 rounded-lg bg-slate-50 focus:ring-2 focus:ring-blue-500"></select>
+                        <select id="room-program-select" onchange="renderRoomProgram()" class="text-sm px-3 py-1.5 border border-slate-200 rounded-lg bg-slate-50 focus:ring-2 focus:ring-blue-500 w-full sm:w-auto max-w-full"></select>
                     </div>
-                    <div id="export-room" class="bg-white">
+                    <div id="export-room" class="bg-white min-w-0">
                         <div class="mb-4 text-center" style="display: none;" id="print-header-room">
                             <h4 style="margin: 0; font-size: 14px; font-weight: bold;">Facility Utilization Schedule</h4>
                             <h2 style="margin-top: 5px; font-size: 18px; font-weight: bold;" id="doc-title-room">ROOM SCHEDULE</h2>
                         </div>
-                        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                            <table class="w-full text-left text-xs border-collapse" style="width: 100%; border-collapse: collapse;">
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl relative max-w-full">
+                            <table class="w-full text-left text-xs border-collapse min-w-[700px]" style="width: 100%; border-collapse: collapse;">
                                 <thead>
                                     <tr class="bg-slate-800 text-white text-center">
-                                        <th class="p-2 border border-slate-700 font-semibold text-left" style="border: 1px solid #000; padding: 6px;">TIME / PERIOD</th>
+                                        <th class="p-2 border border-slate-700 font-semibold text-left w-32" style="border: 1px solid #000; padding: 6px;">TIME / PERIOD</th>
                                         <th class="p-2 border border-slate-700 font-semibold" style="border: 1px solid #000; padding: 6px;">MONDAY</th>
                                         <th class="p-2 border border-slate-700 font-semibold" style="border: 1px solid #000; padding: 6px;">TUESDAY</th>
                                         <th class="p-2 border border-slate-700 font-semibold" style="border: 1px solid #000; padding: 6px;">WEDNESDAY</th>
@@ -572,24 +599,22 @@
                 </div>
 
                 <!-- 4. VIEWPORT: MASTER GRID MATRIX VIEW -->
-                <div id="viewport-master" class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex-1 hidden">
+                <div id="viewport-master" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm flex-1 hidden min-w-0">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-4 border-slate-100 mb-4">
-                        <div>
+                        <div class="min-w-0">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Cross-Section Matrix</span>
-                            <h2 class="text-lg font-bold text-slate-900">MASTER GRID</h2>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">MASTER GRID</h2>
                         </div>
-                        <select id="master-day-select" onchange="renderMasterGrid()" class="text-sm px-3 py-1.5 border border-slate-200 rounded-lg bg-slate-50 focus:ring-2 focus:ring-blue-500">
-                            <option value="MONDAY">MONDAY</option><option value="TUESDAY">TUESDAY</option><option value="WEDNESDAY">WEDNESDAY</option><option value="THURSDAY">THURSDAY</option><option value="FRIDAY">FRIDAY</option>
-                        </select>
+                        <select id="master-day-select" onchange="renderMasterGrid()" class="text-sm px-3 py-1.5 border border-slate-200 rounded-lg bg-slate-50 focus:ring-2 focus:ring-blue-500 w-full sm:w-auto max-w-full"></select>
                     </div>
-                    <div id="export-master" class="bg-white">
+                    <div id="export-master" class="bg-white min-w-0">
                         <div class="mb-4 text-center" style="display: none;" id="print-header-master">
                             <h4 style="margin: 0; font-size: 14px; font-weight: bold;">Department of Education</h4>
                             <h2 style="margin-top: 5px; font-size: 18px; font-weight: bold;">MASTER MATRIX SCHEDULING</h2>
                             <p id="doc-title-master" style="margin-top: 5px; font-size: 12px; color: #555;">DAY</p>
                         </div>
-                        <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-[60vh] custom-scroll relative">
-                            <table class="w-full text-xs text-center border-collapse" id="master-matrix-table" style="width: 100%; border-collapse: collapse;">
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-[60vh] custom-scroll relative max-w-full">
+                            <table class="w-full text-xs text-center border-collapse min-w-[800px]" id="master-matrix-table" style="width: 100%; border-collapse: collapse;">
                                 <!-- Populated dynamically -->
                             </table>
                         </div>
@@ -597,14 +622,14 @@
                 </div>
 
                 <!-- 5. VIEWPORT: DYNAMIC DASHBOARD (Replaces Analytics to be multi-functional) -->
-                <div id="viewport-dashboard" class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex-1 hidden flex flex-col overflow-y-auto">
+                <div id="viewport-dashboard" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm flex-1 hidden flex flex-col overflow-y-auto min-w-0">
                     <div class="border-b pb-4 border-slate-100 mb-4 flex justify-between items-end">
-                        <div>
+                        <div class="min-w-0">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-purple-600" id="dash-subtitle">Enterprise Overview</span>
-                            <h2 class="text-lg font-bold text-slate-900" id="dash-title">SYSTEM DASHBOARD</h2>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate" id="dash-title">SYSTEM DASHBOARD</h2>
                         </div>
                     </div>
-                    <div id="dash-content-area" class="space-y-6 flex-1">
+                    <div id="dash-content-area" class="space-y-6 flex-1 min-w-0">
                         <!-- Content Injected Dynamically by JS -->
                     </div>
                 </div>
@@ -615,8 +640,8 @@
 
     <!-- FLOATING AI CHAT WIDGET (RAI) -->
     <div id="rai-chat-widget" class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
-        <!-- Chat Window -->
-        <div id="rai-chat-window" class="hidden w-80 bg-white border border-slate-200 shadow-2xl rounded-2xl mb-4 overflow-hidden flex-col h-[420px] origin-bottom-right transition-all">
+        <!-- Chat Window (Added flex-col to force correct flex layout and scrolling context) -->
+        <div id="rai-chat-window" class="hidden flex w-[310px] sm:w-80 bg-white border border-slate-200 shadow-2xl rounded-2xl mb-4 overflow-hidden flex-col h-[380px] sm:h-[420px] origin-bottom-right transition-all">
             <div class="bg-gradient-to-r from-purple-700 to-purple-500 text-white p-3 flex justify-between items-center shadow-md">
                 <div class="flex items-center gap-2">
                     <div class="bg-white p-1 rounded-full"><i data-lucide="bot" class="w-4 h-4 text-purple-600"></i></div>
@@ -624,6 +649,7 @@
                 </div>
                 <button onclick="toggleRai()" class="hover:text-purple-200 transition"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
+            <!-- Chat History (Added flex-1 with overflow-y-auto to allow scrolling inside restricted flex bounds) -->
             <div id="rai-chat-history" class="flex-1 p-4 overflow-y-auto bg-slate-50 space-y-3 flex flex-col scroll-smooth">
                 <!-- Messages go here -->
             </div>
@@ -656,7 +682,7 @@
                 <h3 class="text-base font-bold text-slate-900" id="modal-title">System Alert</h3>
             </div>
             <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-wrap" id="modal-message">Notification message details go here.</p>
-            <div class="flex justify-end pt-2">
+            <div class="flex justify-end gap-2 pt-2" id="modal-footer">
                 <button onclick="closeModal()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
                     Acknowledge
                 </button>
@@ -672,6 +698,9 @@
         let draggedSlotId = null;
         let editStates = { subject: null, teacher: null, section: null, room: null, bell: null };
         let activeCharts = []; // Track to destroy old charts on dashboard reload
+        
+        // Safety lock flag to silence the conflict alert modal during bulk imports
+        let isImportActive = false;
 
         // Time processing and verification module with standard/military AM/PM translations
         function parseExcelTime(val) {
@@ -774,13 +803,13 @@
             if(type === 'teachers') {
                 titleEl.textContent = "INSTRUCTOR METRICS"; subTitleEl.textContent = "Workload & Distribution";
                 container.innerHTML = `
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col">
-                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase">Weekly Workload (Mins)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 min-w-0">
+                        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col min-w-0">
+                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase truncate">Weekly Workload (Mins)</h3>
                             <div class="relative flex-1 w-full min-h-[250px]"><canvas id="dash-chart-1"></canvas></div>
                         </div>
-                        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col">
-                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase">Department Majors</h3>
+                        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col min-w-0">
+                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase truncate">Department Majors</h3>
                             <div class="relative flex-1 w-full min-h-[250px] flex items-center justify-center"><canvas id="dash-chart-2"></canvas></div>
                         </div>
                     </div>`;
@@ -807,13 +836,13 @@
             } else if (type === 'sections') {
                 titleEl.textContent = "CURRICULUM METRICS"; subTitleEl.textContent = "Section & Grade Tracking";
                 container.innerHTML = `
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col">
-                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase">Slots Scheduled per Section</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 min-w-0">
+                        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col min-w-0">
+                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase truncate">Slots Scheduled per Section</h3>
                             <div class="relative flex-1 w-full min-h-[250px]"><canvas id="dash-chart-1"></canvas></div>
                         </div>
-                        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col">
-                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase">Grade Level Distribution</h3>
+                        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col min-w-0">
+                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase truncate">Grade Level Distribution</h3>
                             <div class="relative flex-1 w-full min-h-[250px] flex items-center justify-center"><canvas id="dash-chart-2"></canvas></div>
                         </div>
                     </div>`;
@@ -840,9 +869,9 @@
             } else if (type === 'rooms') {
                 titleEl.textContent = "FACILITY UTILIZATION"; subTitleEl.textContent = "Space Mapping";
                 container.innerHTML = `
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col">
-                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase">Room Usage Frequency</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 min-w-0">
+                        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col min-w-0">
+                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase truncate">Room Usage Frequency</h3>
                             <div class="relative flex-1 w-full min-h-[250px]"><canvas id="dash-chart-1"></canvas></div>
                         </div>
                     </div>`;
@@ -873,16 +902,16 @@
                     const icon = isOverload ? '<i data-lucide="alert-circle" class="w-4 h-4 text-red-500 inline"></i>' : '<i data-lucide="check-circle" class="w-4 h-4 text-emerald-500 inline"></i>';
                     
                     complianceHtml += `<div class="p-3 rounded-xl border ${statusColor} text-xs flex justify-between items-center shadow-sm">
-                        <div><span class="font-bold text-sm block truncate w-32">${t.name}</span><span class="text-[10px] opacity-75">${hoursPerDay} hrs/day avg (Limit: 6 hrs)</span></div>${icon}
+                        <div class="min-w-0"><span class="font-bold text-sm block truncate w-32">${t.name}</span><span class="text-[10px] opacity-75">${hoursPerDay} hrs/day avg (Limit: 6 hrs)</span></div>${icon}
                     </div>`;
                 });
                 if(!complianceHtml) complianceHtml = '<p class="text-xs text-slate-400 italic">No schedules allocated yet.</p>';
                 
                 container.innerHTML = `
-                    <div class="bg-white border border-slate-200 rounded-xl p-5">
+                    <div class="bg-white border border-slate-200 rounded-xl p-3 sm:p-5 min-w-0">
                         <div class="flex justify-between items-end mb-4">
-                            <h3 class="text-sm font-bold text-slate-800 uppercase flex items-center gap-1.5"><i data-lucide="scale" class="w-5 h-5 text-purple-600"></i> DepEd 6-Hour Load Monitor</h3>
-                            <div class="text-center px-4 py-1 bg-purple-100 rounded-lg text-purple-800 font-bold"><span class="text-lg">${overloads}</span><span class="text-[9px] block uppercase">Overloads</span></div>
+                            <h3 class="text-xs sm:text-sm font-bold text-slate-800 uppercase flex items-center gap-1.5"><i data-lucide="scale" class="w-5 h-5 text-purple-600"></i> DepEd 6-Hour Load Monitor</h3>
+                            <div class="text-center px-4 py-1 bg-purple-100 rounded-lg text-purple-800 font-bold"><span class="text-base sm:text-lg">${overloads}</span><span class="text-[9px] block uppercase">Overloads</span></div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">${complianceHtml}</div>
                     </div>`;
@@ -926,11 +955,11 @@
             }
             list.innerHTML = filtered.map(item => `
                 <div class="flex items-center justify-between p-2 bg-white border border-slate-150 rounded-md text-xs hover:border-blue-300 hover:shadow-sm transition group cursor-pointer" onclick="${editFnName}('${item.id}')">
-                    <div class="space-y-0.5 flex-1">
-                        <div class="font-bold text-slate-800 group-hover:text-blue-700 transition">${item.name}</div>
+                    <div class="space-y-0.5 flex-1 min-w-0">
+                        <div class="font-bold text-slate-800 group-hover:text-blue-700 transition truncate">${item.name}</div>
                         ${formatDetails(item)}
                     </div>
-                    <button onclick="event.stopPropagation(); ${deleteFnName}('${item.id}')" class="text-red-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded transition"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                    <button onclick="event.stopPropagation(); ${deleteFnName}('${item.id}')" class="text-red-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded transition shrink-0"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
                 </div>
             `).join('');
         }
@@ -1025,6 +1054,7 @@
         }
         function removeSubject(id) { subjects = subjects.filter(s => s.id !== id); cancelEdit('subject'); refreshUI(); }
 
+        // --- Teachers ---
         function editTeacher(id) {
             const item = teachers.find(t => t.id === id); if(!item) return;
             editStates.teacher = id;
@@ -1151,11 +1181,11 @@
             if (bellSchedule.length === 0) { list.innerHTML = `<p class="text-[10px] text-slate-400 italic text-center py-3">No bell schedule defined.</p>`; return; }
             list.innerHTML = [...bellSchedule].sort((a,b)=>a.startMins - b.startMins).map(b => `
                 <div class="flex items-center justify-between p-2 bg-white border border-slate-150 hover:border-emerald-300 rounded-md text-xs transition cursor-pointer group" onclick="editBell('${b.id}')">
-                    <div>
-                        <div class="font-bold text-slate-800 group-hover:text-emerald-700 transition">${b.name}</div>
+                    <div class="min-w-0 flex-1 pr-2">
+                        <div class="font-bold text-slate-800 group-hover:text-emerald-700 transition truncate">${b.name}</div>
                         <div class="text-[10px] text-emerald-600 font-medium">${formatMinutesTo12H(b.startMins)} - ${formatMinutesTo12H(b.endMins)}</div>
                     </div>
-                    <button onclick="event.stopPropagation(); removeBell('${b.id}')" class="text-red-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded transition"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                    <button onclick="event.stopPropagation(); removeBell('${b.id}')" class="text-red-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded transition shrink-0"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
                 </div>
             `).join('');
         }
@@ -1269,6 +1299,9 @@
         }
 
         function detectSingleConflict(c, ignoreSlotId = null) {
+            // Safety guard: If bulk import processes are compiling, bypass overlap notifications
+            if (isImportActive) return { hasConflict: false };
+
             const t = teachers.find(x => x.id === c.teacherId);
             if(t && t.unavailable === c.day) return { hasConflict: true, reason: `Teacher ${t.name} is marked UNAVAILABLE on ${c.day}s.` };
 
@@ -1301,26 +1334,38 @@
                 }
             }
             conflicts = [...new Set(conflicts)];
-            if (conflicts.length === 0) {
-                badge.innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span> Secure`;
-                consoleEl.innerHTML = `<div class="text-[11px] text-blue-300 font-mono">> ALL SYSTEMS OPTIMAL<br>> Phase 3 Constraints Secure</div>`;
-            } else {
-                badge.innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span> Issues Found`;
-                consoleEl.innerHTML = conflicts.map(c => `<div class="text-[10px] text-rose-400 font-mono">> ! ERROR: ${c}</div>`).join('');
+            
+            // Check that badge exists before trying to modify innerHTML
+            if (badge) {
+                if (conflicts.length === 0) {
+                    badge.innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span> Secure`;
+                } else {
+                    badge.innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span> Issues Found`;
+                }
+            }
+
+            // Check that consoleEl exists before trying to modify innerHTML
+            if (consoleEl) {
+                if (conflicts.length === 0) {
+                    consoleEl.innerHTML = `<div class="text-[11px] text-blue-300 font-mono">> ALL SYSTEMS OPTIMAL<br>> Phase 3 Constraints Secure</div>`;
+                } else {
+                    consoleEl.innerHTML = conflicts.map(c => `<div class="text-[10px] text-rose-400 font-mono">> ! ERROR: ${c}</div>`).join('');
+                }
             }
         }
 
-        // ================= RAI CHAT ASSISTANT =================
+        // ================= RAI CHAT ASSISTANT (FULLY INTELLIGENT REWRITE) =================
         function toggleRai() {
             const win = document.getElementById('rai-chat-window');
             if(win.classList.contains('hidden')) {
                 win.classList.remove('hidden'); win.classList.add('chat-animate');
                 if(document.getElementById('rai-chat-history').children.length === 0) {
-                    addRaiMessage("Hi! I'm Rai, your AI Scheduling Assistant. 🧠<br><br>I can help you audit your schedule, find teacher conflicts, or guide you through data imports. Try saying <b>'Audit schedule'</b> or <b>'Who is overloaded?'</b>");
+                    addRaiMessage("Hi! I'm Rai, your AI Scheduling Assistant. 🧠<br><br>I am connected directly to your active school database. I can diagnose conflicts, audit workloads, propose optimal room distributions, or walk you through Excel imports.<br><br>What would you like me to do? You can say things like:<br>• <b>'Audit database conflicts'</b><br>• <b>'Show instructor loads'</b><br>• <b>'Recommend room optimization'</b>");
                 }
             } else { win.classList.add('hidden'); win.classList.remove('chat-animate'); }
         }
 
+        // Send messages
         function handleRaiKeyPress(e) { if(e.key === 'Enter') sendRaiMessage(); }
 
         function sendRaiMessage() {
@@ -1339,30 +1384,108 @@
         function addRaiMessage(html) {
             const hist = document.getElementById('rai-chat-history');
             hist.innerHTML += `<div class="bg-white border border-slate-200 text-slate-700 self-start p-2.5 rounded-xl rounded-tl-sm max-w-[90%] text-[11px] shadow-sm mr-auto">${html}</div>`;
-            hist.scrollTop = hist.scrollHeight;
+            // Keep chat scrolled beautifully to bottom
+            setTimeout(() => {
+                hist.scrollTop = hist.scrollHeight;
+            }, 50);
             lucide.createIcons();
         }
 
         function processRaiResponse(msg) {
-            if(msg.includes('audit') || msg.includes('conflict')) {
-                analyzeConflicts();
-                const badgeText = document.getElementById('stat-conflict-badge').innerText;
-                if(badgeText.includes('Secure')) addRaiMessage("I've analyzed the matrix! Everything looks 100% secure. No double-bookings or room overlaps were found. You're good to go! ✨");
-                else addRaiMessage("I ran an audit and found some issues. Please check the <b>wedoIT Engine Core</b> panel on the bottom left for details. Looks like we have double-bookings! 🛑");
-            } else if (msg.includes('overload') || msg.includes('heavy') || msg.includes('limit')) {
-                let over = [];
+            // 1. DYNAMIC AUDIT & CONFLICT ANALYSIS
+            if (msg.includes('audit') || msg.includes('conflict') || msg.includes('collision') || msg.includes('double')) {
+                let conflicts = [];
+                
+                // Live check on active memory state
+                for (let i = 0; i < schedules.length; i++) {
+                    const s1 = schedules[i];
+                    const t = teachers.find(x => x.id === s1.teacherId);
+                    if(t && t.unavailable === s1.day) {
+                        conflicts.push(`<b>Availability Violation:</b> ${t.name} is scheduled on ${s1.day} (marked unavailable).`);
+                    }
+                    for (let j = i + 1; j < schedules.length; j++) {
+                        const s2 = schedules[j];
+                        if (s1.day === s2.day && (s1.startMins < s2.endMins && s1.endMins > s2.startMins)) {
+                            if (s1.teacherId === s2.teacherId) {
+                                conflicts.push(`<b>Teacher Double-Book:</b> ${getTeacherName(s1.teacherId)} is assigned to "${s1.subject}" (${getSectionName(s1.sectionId)}) and "${s2.subject}" (${getSectionName(s2.sectionId)}) at ${s1.startTime}-${s1.endTime} on ${s1.day}.`);
+                            }
+                            if (s1.sectionId === s2.sectionId) {
+                                conflicts.push(`<b>Section Collision:</b> Section "${getSectionName(s1.sectionId)}" is booked with both "${s1.subject}" and "${s2.subject}" at ${s1.startTime}-${s1.endTime} on ${s1.day}.`);
+                            }
+                            if (s1.roomId !== 'Any' && s1.roomId === s2.roomId) {
+                                conflicts.push(`<b>Room Overload:</b> Room "${getRoomName(s1.roomId)}" is occupied by both "${s1.subject}" and "${s2.subject}" at ${s1.startTime}-${s1.endTime} on ${s1.day}.`);
+                            }
+                        }
+                    }
+                }
+                conflicts = [...new Set(conflicts)];
+
+                if (conflicts.length === 0) {
+                    addRaiMessage("🟢 <b>No conflicts found!</b> All teachers, rooms, and sections comply with active schedule boundaries. Matrix density is completely secure.");
+                } else {
+                    addRaiMessage(`🛑 <b>Conflict Audit:</b> I found ${conflicts.length} schedule violations:<br><br>${conflicts.map(c => `• ${c}`).join('<br>')}`);
+                }
+            } 
+            // 2. DYNAMIC WORKLOAD & CAPACITY METRICS
+            else if (msg.includes('load') || msg.includes('overload') || msg.includes('minutes') || msg.includes('workload')) {
+                let report = [];
+                let overloads = [];
+                
                 teachers.forEach(t => {
-                    const avg = (getTeacherTotalMinutes(t.id) / getTeacherDaysPerWeek(t.id));
-                    if(avg > 360) over.push(`${t.name} (${(avg/60).toFixed(1)} hrs/day)`);
+                    const totalMins = getTeacherTotalMinutes(t.id);
+                    if(totalMins > 0) {
+                        const days = getTeacherDaysPerWeek(t.id);
+                        const avg = totalMins / days;
+                        report.push(`• <b>${t.name}</b>: ${totalMins} mins/week (avg ${(avg/60).toFixed(1)} hrs/day)`);
+                        if (avg > 360) {
+                            overloads.push(`• <b>${t.name}</b> (${(avg/60).toFixed(1)} hrs/day)`);
+                        }
+                    }
                 });
-                if(over.length > 0) addRaiMessage(`The DepEd limit is 6 hrs/day. Currently, these teachers are overloaded:<br><br><b>${over.join('<br>')}</b><br><br>Check the Compliance Dashboard to visualize this.`);
-                else addRaiMessage("Good news! None of your teachers are currently exceeding the 6-hour daily teaching limit. ⚖️");
-            } else if (msg.includes('hello') || msg.includes('hi ')) {
-                addRaiMessage("Hello there! Ready to build some smart schedules today?");
-            } else if (msg.includes('how to') || msg.includes('import')) {
-                addRaiMessage("To import data, head to the <b>Data</b> tab on the left (the cloud icon). Download the Master Template, fill it out in Excel, and upload it back. I'll read all the sheets automatically! 📂");
-            } else {
-                addRaiMessage("I'm tracking your schedules. Try asking me to <b>'Audit schedule'</b> or <b>'Check for overloaded teachers'</b>! Or use the Auto-Gen prompt box to tell me how to build your classes automatically.");
+
+                if(report.length === 0) {
+                    addRaiMessage("📊 There are currently no active teaching minutes registered. Use the scheduler to assign sessions.");
+                } else {
+                    let text = `📋 <b>Instructor Workloads:</b><br>${report.join('<br>')}`;
+                    if(overloads.length > 0) {
+                        text += `<br><br>⚠️ <b>DepEd 6-Hour Rule Warning:</b> the following exceed 360 daily mins:<br>${overloads.join('<br>')}`;
+                    } else {
+                        text += `<br><br>✅ All teachers comply with DepEd Order No. 16, s. 2009 standard workload limits.`;
+                    }
+                    addRaiMessage(text);
+                }
+            } 
+            // 3. DYNAMIC ROOMS & SPACE ALLOCATION
+            else if (msg.includes('room') || msg.includes('facility') || msg.includes('lab') || msg.includes('space')) {
+                let usage = [];
+                rooms.forEach(r => {
+                    const count = schedules.filter(s => s.roomId === r.id).length;
+                    usage.push(`• <b>${r.name}</b> (${r.type}): ${count} blocks booked`);
+                });
+                
+                if (usage.length === 0) {
+                    addRaiMessage("🏢 No facilities or rooms are currently configured.");
+                } else {
+                    addRaiMessage(`🏢 <b>Facility Allocation Status:</b><br>${usage.join('<br>')}<br><br><i>Tip: You can schedule laboratories (e.g. Science Lab) to separate specialized classes to avoid standard classroom overheads!</i>`);
+                }
+            } 
+            // 4. GENERAL HELP & SYSTEM WALKTROUGH
+            else if (msg.includes('how to') || msg.includes('import') || msg.includes('template') || msg.includes('xlsx')) {
+                addRaiMessage(`📂 <b>Unified Import/Export Instructions:</b><br><br>
+                1. Navigate to the <b>Cloud Upload Tab</b> on the left sidebar.<br>
+                2. Click <b>"Download Master Template (.xlsx)"</b>. This generates a clean, structured Excel file containing dedicated tabs for Subjects, Teachers, Sections, Rooms, and Bell Sched.<br>
+                3. Populate your custom school database offline following the <i>Instructions sheet</i> rules.<br>
+                4. Upload the completed spreadsheet back into the same tab. The engine automatically maps the entire structure!`);
+            } 
+            // 5. SCHEDULER INSIGHTS
+            else {
+                addRaiMessage(`🤖 <b>Rai Database Summary:</b><br>
+                • Registered Subjects: <b>${subjects.length}</b><br>
+                • Registered Teachers: <b>${teachers.length}</b><br>
+                • Registered Sections: <b>${sections.length}</b><br>
+                • Registered Rooms: <b>${rooms.length}</b><br>
+                • Active Allocated Slots: <b>${schedules.length}</b><br><br>
+                You can ask me to: <b>'Audit conflicts'</b>, <b>'Check teacher workloads'</b>, or <b>'Explain templates'</b>.`);
             }
         }
 
@@ -1376,6 +1499,7 @@
             return { bg: 'bg-slate-100', text: 'text-slate-800', border: 'border-slate-200' };
         }
 
+        // Parse excel, handle types safely
         function convertTimeToMinutes(t) { const [h, m] = String(t).split(':').map(Number); return (h * 60) + m; }
         function formatMinutesTo12H(m) { const h = Math.floor(m/60), mins = m%60; return `${(h%12)||12}:${mins<10?'0'+mins:mins} ${h>=12?'PM':'AM'}`; }
         function getTeacherName(id) { const t = teachers.find(x => x.id === id); return t ? t.name : 'Unknown'; }
@@ -1599,6 +1723,9 @@
             const reader = new FileReader();
             reader.onload = (e) => {
                 try {
+                    // Activate temporary safety lock to block conflict prompts during calculations
+                    isImportActive = true;
+
                     const workbook = XLSX.read(new Uint8Array(e.target.result), {type: 'array'});
                     let stats = { subjects: 0, teachers: 0, sections: 0, rooms: 0, bells: 0 };
 
@@ -1650,10 +1777,18 @@
 
                     event.target.value = '';
                     const total = stats.subjects + stats.teachers + stats.sections + stats.rooms + stats.bells;
+                    
+                    // Release safety lock after values are safely saved in memory
+                    isImportActive = false;
+
                     if(total > 0) showModal('Import Success', `Processed:\n• ${stats.subjects} Subjects\n• ${stats.teachers} Teachers\n• ${stats.sections} Sections\n• ${stats.rooms} Rooms\n• ${stats.bells} Bell Periods`, 'upload-cloud', 'purple');
                     else showModal('Import Skipped', `No new records found.`, 'info', 'amber');
                     refreshUI();
-                } catch (err) { console.error("Parse Error:", err); showModal('File Read Error', 'Unable to parse file. Make sure it is a valid XLSX.', 'alert-octagon', 'red'); }
+                } catch (err) { 
+                    isImportActive = false;
+                    console.error("Parse Error:", err); 
+                    showModal('File Read Error', 'Unable to parse file. Make sure it is a valid XLSX.', 'alert-octagon', 'red'); 
+                }
             };
             reader.readAsArrayBuffer(file);
         }
@@ -1686,12 +1821,40 @@
         // ================= DEMO DATA LOADER & RESET =================
         function deleteSlot(id) { schedules = schedules.filter(s => s.id !== id); refreshUI(); }
         
+        // Confirmation Dialogue Wrapper for Clear All Data
         function clearAllData() {
-            subjects = []; teachers = []; sections = []; rooms = []; bellSchedule = []; schedules = [];
-            localStorage.removeItem('deped_scheduler_data_v4'); 
-            switchTab('allocator'); switchView('classroom');
-            refreshUI();
-            showModal('Database Cleaned', 'All subjects, teachers, sections, rooms, and schedules have been successfully wiped clean.', 'trash-2', 'amber');
+            showConfirmModal(
+                'Confirm Database Clear',
+                'Are you absolutely sure you want to clear all scheduler data? This will permanently delete all registered teachers, subjects, sections, rooms, bell periods, and active timetable schedules. This action cannot be undone.',
+                () => {
+                    subjects = []; teachers = []; sections = []; rooms = []; bellSchedule = []; schedules = [];
+                    localStorage.removeItem('deped_scheduler_data_v4'); 
+                    switchTab('allocator'); switchView('classroom');
+                    refreshUI();
+                    showModal('Database Wiped', 'All database registries and timetable parameters have been cleared.', 'trash-2', 'amber');
+                },
+                'trash-2',
+                'red',
+                'Wipe All Data'
+            );
+        }
+
+        // Confirmation Dialogue Wrapper for loading demo datasets
+        function loadDemoDataTrigger() {
+            if (teachers.length > 0 || subjects.length > 0 || schedules.length > 0) {
+                showConfirmModal(
+                    'Confirm Load Demo Data',
+                    'Loading the Libertad NHS demo database will overwrite all your current registered subjects, teachers, sections, rooms, and timetables. Would you like to proceed?',
+                    () => {
+                        loadDemoData(true);
+                    },
+                    'database',
+                    'blue',
+                    'Load & Overwrite'
+                );
+            } else {
+                loadDemoData(true);
+            }
         }
 
         function loadDemoData(isPrompt = true) {
@@ -1712,12 +1875,58 @@
             refreshUI();
         }
 
+        // General Notice Modal helper
         function showModal(title, msg, icon = 'info', color = 'blue') {
             document.getElementById('modal-title').textContent = title; document.getElementById('modal-message').textContent = msg;
             document.getElementById('modal-icon-bg').className = `p-2 rounded-xl bg-${color}-50 text-${color}-600`;
             document.getElementById('modal-icon').setAttribute('data-lucide', icon);
+            
+            // Standard single Acknowledge button
+            const footer = document.getElementById('modal-footer');
+            footer.innerHTML = `
+                <button onclick="closeModal()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
+                    Acknowledge
+                </button>
+            `;
+            
             document.getElementById('general-modal').classList.remove('hidden'); lucide.createIcons();
         }
+
+        // Custom Confirm Modal helper (dual-button setup)
+        function showConfirmModal(title, msg, onConfirm, icon = 'help-circle', color = 'blue', confirmText = 'Confirm') {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = msg;
+            const iconBg = document.getElementById('modal-icon-bg');
+            iconBg.className = `p-2 rounded-xl bg-${color}-50 text-${color}-600`;
+            document.getElementById('modal-icon').setAttribute('data-lucide', icon);
+            
+            const footer = document.getElementById('modal-footer');
+            
+            // Assign color scheme based on action level
+            let btnColorClass = 'bg-slate-900 hover:bg-slate-850 text-white';
+            if (color === 'red') btnColorClass = 'bg-red-600 hover:bg-red-700 text-white';
+            if (color === 'amber') btnColorClass = 'bg-amber-500 hover:bg-amber-600 text-white';
+            if (color === 'blue') btnColorClass = 'bg-blue-600 hover:bg-blue-700 text-white';
+            if (color === 'purple') btnColorClass = 'bg-purple-600 hover:bg-purple-700 text-white';
+
+            footer.innerHTML = `
+                <button onclick="closeModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg transition border border-slate-200">
+                    Cancel
+                </button>
+                <button id="confirm-modal-action-btn" class="${btnColorClass} text-xs font-bold px-4 py-2 rounded-lg transition shadow-sm">
+                    ${confirmText}
+                </button>
+            `;
+
+            document.getElementById('confirm-modal-action-btn').onclick = () => {
+                closeModal();
+                onConfirm();
+            };
+
+            document.getElementById('general-modal').classList.remove('hidden'); 
+            lucide.createIcons();
+        }
+
         function closeModal() { document.getElementById('general-modal').classList.add('hidden'); }
     </script>
 </body>
