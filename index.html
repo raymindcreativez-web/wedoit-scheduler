@@ -407,12 +407,14 @@
                         <button onclick="switchView('master')" id="view-btn-master" class="snap-start shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-600 hover:bg-slate-50"><i data-lucide="layout-grid" class="inline w-3.5 h-3.5 mr-1"></i> Master Grid</button>
                     </div>
                     
-                    <!-- Universal Export Tools -->
-                    <div id="export-tools" class="export-btn-group flex bg-slate-100 rounded-lg border border-slate-200 p-1 gap-1 self-start sm:self-auto">
-                        <button onclick="triggerExport('docx')" class="bg-white hover:bg-blue-50 text-blue-700 border border-slate-200 shadow-sm rounded-md px-2.5 py-1 text-[10px] font-bold" title="Word Document">DOCX</button>
-                        <button onclick="triggerExport('xlsx')" class="bg-white hover:bg-emerald-50 text-emerald-700 border border-slate-200 shadow-sm rounded-md px-2.5 py-1 text-[10px] font-bold" title="Excel Spreadsheet">XLSX</button>
-                        <button onclick="triggerExport('csv')" class="bg-white hover:bg-emerald-50 text-emerald-700 border border-slate-200 shadow-sm rounded-md px-2.5 py-1 text-[10px] font-bold" title="CSV Data">CSV</button>
-                        <button onclick="triggerExport('pdf')" class="bg-white hover:bg-red-50 text-red-600 border border-slate-200 shadow-sm rounded-md px-2.5 py-1 text-[10px] font-bold" title="PDF Document">PDF</button>
+                    <!-- Export Tools -->
+                    <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                        <!-- Export buttons -->
+                        <div class="export-btn-group flex bg-slate-100 rounded-md border border-slate-200 p-0.5 gap-0.5 shrink-0 ml-auto self-start sm:self-center">
+                            <button onclick="openExportOptions('docx')" class="hover:bg-blue-50 text-blue-700 rounded px-1.5 py-1 text-[10px] font-bold" title="Word (DOCX)">DOC</button>
+                            <button onclick="openExportOptions('xlsx')" class="hover:bg-emerald-50 text-emerald-700 rounded px-1.5 py-1 text-[10px] font-bold" title="Excel (XLSX)">XLS</button>
+                            <button onclick="openExportOptions('pdf')" class="hover:bg-red-50 text-red-600 rounded px-1.5 py-1 text-[10px] font-bold" title="PDF">PDF</button>
+                        </div>
                     </div>
                 </div>
 
@@ -690,6 +692,41 @@
         </div>
     </div>
 
+    <!-- Edit Slot Modal -->
+    <div id="edit-slot-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[70] flex items-center justify-center hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xl max-w-md w-full m-4 space-y-4 chat-animate">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3 text-blue-600">
+                    <div class="bg-blue-50 p-2 rounded-xl"><i data-lucide="pencil" class="w-6 h-6"></i></div>
+                    <h3 class="text-base font-bold text-slate-900">Edit Schedule Block</h3>
+                </div>
+                <button onclick="closeEditSlotModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveEditSlot(event)" class="space-y-3">
+                <input type="hidden" id="edit-slot-id">
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Section</label><select id="edit-slot-section" required class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg bg-slate-50"></select></div>
+                    <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Subject</label><select id="edit-slot-subject" required class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg bg-slate-50"></select></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Teacher</label><select id="edit-slot-teacher" required class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg bg-slate-50"></select></div>
+                    <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Room</label><select id="edit-slot-room" required class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg bg-slate-50"></select></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Day</label><select id="edit-slot-day" required class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg bg-slate-50"><option value="MONDAY">MONDAY</option><option value="TUESDAY">TUESDAY</option><option value="WEDNESDAY">WEDNESDAY</option><option value="THURSDAY">THURSDAY</option><option value="FRIDAY">FRIDAY</option></select></div>
+                    <div><label class="block text-[10px] font-bold text-emerald-600 uppercase mb-1">Period</label><select id="edit-slot-bell" required class="w-full text-sm px-3 py-2 border border-emerald-300 rounded-lg bg-emerald-50"></select></div>
+                </div>
+                <div class="flex justify-between gap-2 pt-2">
+                    <button type="button" onclick="deleteSlotFromModal()" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-4 py-2 rounded-lg transition border border-red-200 flex items-center gap-1.5"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete</button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="closeEditSlotModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg transition border border-slate-200">Cancel</button>
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition shadow-sm">Save Changes</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Script Section -->
     <script>
         // Core Database State
@@ -742,7 +779,7 @@
                 } catch (e) { console.error("Error reading cached data, resetting."); }
             }
             if (teachers.length === 0 && sections.length === 0 && bellSchedule.length === 0) loadDemoData(false);
-            refreshUI(); switchTab('allocator'); 
+            refreshUI(); switchTab('allocator'); updateExportScopeLabel();
         });
 
         // Toggle UI tab panels (Left side)
@@ -771,121 +808,126 @@
         // Toggle Right Side Views
         function switchView(viewName) {
             activeView = viewName;
-            ['classroom', 'teacher', 'room', 'master', 'dashboard'].forEach(v => {
+            ['classroom','teacher','room','master','dashboard'].forEach(v => {
                 const btn = document.getElementById(`view-btn-${v}`);
                 const viewport = document.getElementById(`viewport-${v}`);
                 if (!viewport) return;
-                if(btn) {
-                    if (v === viewName) btn.className = "whitespace-nowrap px-3 py-1.5 text-xs font-bold rounded-lg transition text-white bg-blue-600 shadow-sm";
-                    else btn.className = "whitespace-nowrap px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-600 hover:bg-slate-50";
-                }
-                if (v === viewName) {
-                    viewport.classList.remove('hidden');
-                    document.getElementById('export-tools').style.display = (v==='dashboard') ? 'none' : 'flex';
-                } else {
-                    viewport.classList.add('hidden');
-                }
+                if (btn) btn.className = (v === viewName)
+                    ? "whitespace-nowrap px-3 py-1.5 text-xs font-bold rounded-lg transition text-white bg-blue-600 shadow-sm"
+                    : "whitespace-nowrap px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-600 hover:bg-slate-50";
+                viewport.classList.toggle('hidden', v !== viewName);
             });
-            if(viewName !== 'dashboard') renderVisualizations();
+            const tools = document.getElementById('export-tools');
+            if (tools) tools.style.display = (viewName === 'dashboard') ? 'none' : 'flex';
+            if (viewName !== 'dashboard') renderVisualizations();
+            updateExportScopeLabel();
         }
 
         // Dashboard specific renderer triggered by top cards
         function openDashboard(type) {
+            // Reveal dashboard first so layout/widths are stable
             switchView('dashboard');
             const titleEl = document.getElementById('dash-title');
             const subTitleEl = document.getElementById('dash-subtitle');
             const container = document.getElementById('dash-content-area');
-            
+
             // Clean up old charts
             activeCharts.forEach(c => c.destroy()); activeCharts = [];
-            container.innerHTML = ''; 
+            container.innerHTML = '';
 
-            if(type === 'teachers') {
+            if (type === 'teachers') {
                 titleEl.textContent = "INSTRUCTOR METRICS"; subTitleEl.textContent = "Workload & Distribution";
+                const tNames = [], tWork = [];
+                teachers.forEach(t => { const m = getTeacherTotalMinutes(t.id); if (m > 0) { tNames.push(t.name.split(' ')[0]); tWork.push(m); } });
+                const majors = {}; teachers.forEach(t => { majors[t.major] = (majors[t.major] || 0) + 1; });
+
+                if (tNames.length === 0 && Object.keys(majors).length === 0) {
+                    container.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-10">No teacher data to visualize yet. Load demo data or allocate schedules.</p>`;
+                    return;
+                }
+
                 container.innerHTML = `
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 min-w-0">
                         <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col min-w-0">
-                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase truncate">Weekly Workload (Mins)</h3>
-                            <div class="relative flex-1 w-full min-h-[250px]"><canvas id="dash-chart-1"></canvas></div>
+                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase">Weekly Workload (Mins)</h3>
+                            <div class="relative" style="height:260px;"><canvas id="dash-chart-1"></canvas></div>
                         </div>
                         <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col min-w-0">
-                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase truncate">Department Majors</h3>
-                            <div class="relative flex-1 w-full min-h-[250px] flex items-center justify-center"><canvas id="dash-chart-2"></canvas></div>
+                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase">Department Majors</h3>
+                            <div class="relative" style="height:260px;"><canvas id="dash-chart-2"></canvas></div>
                         </div>
                     </div>`;
-                
-                setTimeout(() => {
-                    const tNames = [], tWork = [];
-                    teachers.forEach(t => { const mins = getTeacherTotalMinutes(t.id); if(mins>0){ tNames.push(t.name.split(' ')[0]); tWork.push(mins); }});
-                    if(tNames.length > 0) {
-                        activeCharts.push(new Chart(document.getElementById('dash-chart-1'), {
-                            type: 'bar', data: { labels: tNames, datasets: [{ label: 'Minutes/Week', data: tWork, backgroundColor: '#3b82f6', borderRadius: 4 }] },
-                            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-                        }));
-                    }
-                    
-                    const majors = {}; teachers.forEach(t => { majors[t.major] = (majors[t.major]||0) + 1; });
-                    if(Object.keys(majors).length > 0) {
-                        activeCharts.push(new Chart(document.getElementById('dash-chart-2'), {
-                            type: 'doughnut', data: { labels: Object.keys(majors), datasets: [{ data: Object.values(majors), backgroundColor: ['#3b82f6','#8b5cf6','#ec4899','#f43f5e','#f97316'], borderWidth: 0 }] },
-                            options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { boxWidth:10, font:{size:9} } } } }
-                        }));
-                    }
-                }, 100);
+
+                // Build AFTER the panel is visible and laid out
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    if (tNames.length && document.getElementById('dash-chart-1')) activeCharts.push(new Chart(document.getElementById('dash-chart-1'), {
+                        type: 'bar', data: { labels: tNames, datasets: [{ label: 'Minutes/Week', data: tWork, backgroundColor: '#3b82f6', borderRadius: 4 }] },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                    }));
+                    if (Object.keys(majors).length && document.getElementById('dash-chart-2')) activeCharts.push(new Chart(document.getElementById('dash-chart-2'), {
+                        type: 'doughnut', data: { labels: Object.keys(majors), datasets: [{ data: Object.values(majors), backgroundColor: ['#3b82f6','#8b5cf6','#ec4899','#f43f5e','#f97316'], borderWidth: 0 }] },
+                        options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 } } } } }
+                    }));
+                }));
 
             } else if (type === 'sections') {
                 titleEl.textContent = "CURRICULUM METRICS"; subTitleEl.textContent = "Section & Grade Tracking";
+                const sNames = [], sCount = [];
+                sections.forEach(sec => { sNames.push(sec.name); sCount.push(schedules.filter(sch => sch.sectionId === sec.id).length); });
+                const grades = {}; sections.forEach(s => { grades[`Grade ${s.grade}`] = (grades[`Grade ${s.grade}`] || 0) + 1; });
+
+                if (sNames.length === 0 && Object.keys(grades).length === 0) {
+                    container.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-10">No section data to visualize yet.</p>`;
+                    return;
+                }
+
                 container.innerHTML = `
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 min-w-0">
                         <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col min-w-0">
-                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase truncate">Slots Scheduled per Section</h3>
-                            <div class="relative flex-1 w-full min-h-[250px]"><canvas id="dash-chart-1"></canvas></div>
+                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase">Slots Scheduled per Section</h3>
+                            <div class="relative" style="height:260px;"><canvas id="dash-chart-1"></canvas></div>
                         </div>
                         <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col min-w-0">
-                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase truncate">Grade Level Distribution</h3>
-                            <div class="relative flex-1 w-full min-h-[250px] flex items-center justify-center"><canvas id="dash-chart-2"></canvas></div>
+                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase">Grade Level Distribution</h3>
+                            <div class="relative" style="height:260px;"><canvas id="dash-chart-2"></canvas></div>
                         </div>
                     </div>`;
-                
-                setTimeout(() => {
-                    const sNames = [], sCount = [];
-                    sections.forEach(sec => { sNames.push(sec.name); sCount.push(schedules.filter(sch => sch.sectionId === sec.id).length); });
-                    if(sNames.length > 0) {
-                        activeCharts.push(new Chart(document.getElementById('dash-chart-1'), {
-                            type: 'bar', data: { labels: sNames, datasets: [{ label: 'Total Slots', data: sCount, backgroundColor: '#6366f1', borderRadius: 4 }] },
-                            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-                        }));
-                    }
-                    
-                    const grades = {}; sections.forEach(s => { grades[`Grade ${s.grade}`] = (grades[`Grade ${s.grade}`]||0) + 1; });
-                    if(Object.keys(grades).length > 0) {
-                        activeCharts.push(new Chart(document.getElementById('dash-chart-2'), {
-                            type: 'pie', data: { labels: Object.keys(grades), datasets: [{ data: Object.values(grades), backgroundColor: ['#6366f1','#a855f7','#ec4899','#14b8a6'], borderWidth: 0 }] },
-                            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth:10, font:{size:10} } } } }
-                        }));
-                    }
-                }, 100);
+
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    if (sNames.length && document.getElementById('dash-chart-1')) activeCharts.push(new Chart(document.getElementById('dash-chart-1'), {
+                        type: 'bar', data: { labels: sNames, datasets: [{ label: 'Total Slots', data: sCount, backgroundColor: '#6366f1', borderRadius: 4 }] },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                    }));
+                    if (Object.keys(grades).length && document.getElementById('dash-chart-2')) activeCharts.push(new Chart(document.getElementById('dash-chart-2'), {
+                        type: 'pie', data: { labels: Object.keys(grades), datasets: [{ data: Object.values(grades), backgroundColor: ['#6366f1','#a855f7','#ec4899','#14b8a6'], borderWidth: 0 }] },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } } } }
+                    }));
+                }));
 
             } else if (type === 'rooms') {
                 titleEl.textContent = "FACILITY UTILIZATION"; subTitleEl.textContent = "Space Mapping";
+                const rNames = [], rCount = [];
+                rooms.forEach(r => { rNames.push(r.name); rCount.push(schedules.filter(sch => sch.roomId === r.id).length); });
+
+                if (rNames.length === 0) {
+                    container.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-10">No room usage data available yet.</p>`;
+                    return;
+                }
+
                 container.innerHTML = `
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 min-w-0">
                         <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col min-w-0">
-                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase truncate">Room Usage Frequency</h3>
-                            <div class="relative flex-1 w-full min-h-[250px]"><canvas id="dash-chart-1"></canvas></div>
+                            <h3 class="text-xs font-bold text-slate-700 mb-4 text-center uppercase">Room Usage Frequency</h3>
+                            <div class="relative" style="height:260px;"><canvas id="dash-chart-1"></canvas></div>
                         </div>
                     </div>`;
-                
-                setTimeout(() => {
-                    const rNames = [], rCount = [];
-                    rooms.forEach(r => { rNames.push(r.name); rCount.push(schedules.filter(sch => sch.roomId === r.id).length); });
-                    if(rNames.length > 0) {
-                        activeCharts.push(new Chart(document.getElementById('dash-chart-1'), {
-                            type: 'bar', data: { labels: rNames, datasets: [{ label: 'Times Scheduled', data: rCount, backgroundColor: '#f97316', borderRadius: 4 }] },
-                            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-                        }));
-                    }
-                }, 100);
+
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    if (rNames.length && document.getElementById('dash-chart-1')) activeCharts.push(new Chart(document.getElementById('dash-chart-1'), {
+                        type: 'bar', data: { labels: rNames, datasets: [{ label: 'Times Scheduled', data: rCount, backgroundColor: '#f97316', borderRadius: 4 }] },
+                        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                    }));
+                }));
 
             } else {
                 titleEl.textContent = "SYSTEM COMPLIANCE GUARD"; subTitleEl.textContent = "DepEd Regulatory Analytics";
@@ -1510,36 +1552,40 @@
 
         function handleDragStart(e, slotId) { draggedSlotId = slotId; e.dataTransfer.effectAllowed = 'move'; e.target.style.opacity = '0.5'; }
         function handleDragEnd(e) { e.target.style.opacity = '1'; document.querySelectorAll('.drag-over, .drag-valid, .drag-invalid').forEach(el => { el.classList.remove('drag-over', 'drag-valid', 'drag-invalid'); }); }
+        // Drag over now resolves the candidate based on the view context
         function handleDragOver(e, day, bellId) {
             e.preventDefault(); e.dataTransfer.dropEffect = 'move';
             const cell = e.currentTarget;
-            if(!cell.classList.contains('drag-over')) {
+            if (!cell.classList.contains('drag-over')) {
                 cell.classList.add('drag-over');
                 const slot = schedules.find(s => s.id === draggedSlotId);
                 const bell = bellSchedule.find(b => b.id === bellId);
-                if(slot && bell) {
-                    const candidate = { ...slot, day: day, bellId: bell.id, startMins: bell.startMins, endMins: bell.endMins };
+                if (slot && bell) {
+                    const candidate = { ...slot, day, bellId: bell.id, startMins: bell.startMins, endMins: bell.endMins };
                     const check = detectSingleConflict(candidate, draggedSlotId);
-                    if(check.hasConflict) cell.classList.add('drag-invalid'); else cell.classList.add('drag-valid');
+                    cell.classList.add(check.hasConflict ? 'drag-invalid' : 'drag-valid');
                 }
             }
         }
         function handleDragLeave(e) { e.currentTarget.classList.remove('drag-over', 'drag-valid', 'drag-invalid'); }
-        function handleDrop(e, sectionId, day, bellId) {
-            e.preventDefault(); e.currentTarget.classList.remove('drag-over', 'drag-valid', 'drag-invalid');
-            if(!draggedSlotId) return;
-            const slotIndex = schedules.findIndex(s => s.id === draggedSlotId);
+        // context: { type: 'section'|'teacher'|'room', value: id }
+        function handleDrop(e, context, day, bellId) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over', 'drag-valid', 'drag-invalid');
+            if (!draggedSlotId) return;
+            const idx = schedules.findIndex(s => s.id === draggedSlotId);
             const targetBell = bellSchedule.find(b => b.id === bellId);
-            if(slotIndex > -1 && targetBell) {
-                const originalSlot = schedules[slotIndex];
-                const candidate = { ...originalSlot, sectionId, day, bellId, startMins: targetBell.startMins, endMins: targetBell.endMins };
-                const overlap = detectSingleConflict(candidate, draggedSlotId);
-                if(overlap.hasConflict) { showModal('Move Rejected', overlap.reason, 'shield-alert', 'red'); } 
-                else {
-                    schedules[slotIndex] = candidate;
-                    refreshUI();
-                }
-            }
+            if (idx < 0 || !targetBell) { draggedSlotId = null; return; }
+
+            const candidate = { ...schedules[idx], day, bellId, startMins: targetBell.startMins, endMins: targetBell.endMins };
+            // Reassign the dimension the drop target represents
+            if (context.type === 'section') candidate.sectionId = context.value;
+            else if (context.type === 'teacher') candidate.teacherId = context.value;
+            else if (context.type === 'room') candidate.roomId = context.value;
+
+            const overlap = detectSingleConflict(candidate, draggedSlotId);
+            if (overlap.hasConflict) { showModal('Move Rejected', overlap.reason, 'shield-alert', 'red'); }
+            else { schedules[idx] = candidate; refreshUI(); }
             draggedSlotId = null;
         }
 
@@ -1550,22 +1596,24 @@
             if (activeView === 'master') renderMasterGrid();
         }
 
-        function buildGridCell(match, contextSectionId, day, bellId, enableDragDrop = false) {
-            if(!match) {
-                return enableDragDrop 
-                    ? `<td class="p-2 border text-slate-300 italic text-center transition-colors" style="border: 1px solid #ddd;" ondragover="handleDragOver(event, '${day}', '${bellId}')" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, '${contextSectionId}', '${day}', '${bellId}')">-</td>`
-                    : `<td class="p-2 border text-slate-300 italic text-center" style="border: 1px solid #ddd;">-</td>`;
+        // Generic cell builder. ctx describes what this column/row means.
+        function buildGridCell(match, ctx, day, bellId, enableDragDrop = false) {
+            const dropAttrs = enableDragDrop
+                ? `ondragover="handleDragOver(event, '${day}', '${bellId}')" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, ${JSON.stringify(ctx).replace(/"/g, '&quot;')}, '${day}', '${bellId}')"`
+                : '';
+            if (!match) {
+                return `<td class="p-2 border text-slate-300 italic text-center transition-colors" style="border: 1px solid #ddd;" ${dropAttrs}>-</td>`;
             }
             const clr = getCategoryColor(match.subject);
             const dragAttrs = enableDragDrop ? `draggable="true" ondragstart="handleDragStart(event, '${match.id}')" ondragend="handleDragEnd(event)" class="draggable-slot"` : '';
             return `
-            <td class="p-2 border ${clr.bg} ${clr.border} text-center relative group" style="border: 1px solid #aaa;" ${enableDragDrop ? `ondragover="handleDragOver(event, '${day}', '${bellId}')" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, '${contextSectionId}', '${day}', '${bellId}')"` : ''}>
-                <div ${dragAttrs} class="w-full h-full flex flex-col justify-center">
+            <td class="p-2 border ${clr.bg} ${clr.border} text-center relative group" style="border: 1px solid #aaa;" ${dropAttrs}>
+                <div ${dragAttrs} onclick="openEditSlotModal('${match.id}')" class="w-full h-full flex flex-col justify-center cursor-pointer">
                     <div class="font-bold ${clr.text} text-[11px] leading-tight">${match.subject}</div>
-                    <div class="text-[9px] text-slate-600 mt-0.5">${getTeacherName(match.teacherId)}</div>
+                    <div class="text-[9px] text-slate-600 mt-0.5">${getTeacherName(match.teacherId)} · ${getSectionName(match.sectionId)}</div>
                     ${match.roomId !== 'Any' ? `<div class="text-[8px] font-bold text-slate-500 mt-0.5 uppercase flex justify-center"><i data-lucide="door-open" class="w-2.5 h-2.5 mr-0.5"></i> ${getRoomName(match.roomId)}</div>` : ''}
                 </div>
-                <button onclick="deleteSlot('${match.id}')" class="exclude-from-export absolute top-1 right-1 opacity-0 group-hover:opacity-100 bg-white shadow text-red-500 rounded p-0.5 transition"><i data-lucide="x" class="w-3 h-3"></i></button>
+                <button onclick="event.stopPropagation(); deleteSlot('${match.id}')" class="exclude-from-export absolute top-1 right-1 opacity-0 group-hover:opacity-100 bg-white shadow text-red-500 rounded p-0.5 transition"><i data-lucide="x" class="w-3 h-3"></i></button>
             </td>`;
         }
 
@@ -1586,7 +1634,7 @@
                 html += `<tr class="transition"><td class="p-2 border font-semibold text-center align-middle bg-slate-50 whitespace-nowrap" style="border:1px solid #000;"><div class="font-bold text-[10px] text-slate-500 uppercase">${bell.name}</div><div class="text-[11px] text-slate-900">${formatMinutesTo12H(bell.startMins)} - ${formatMinutesTo12H(bell.endMins)}</div></td>`;
                 ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'].forEach(day => {
                     const match = slots.find(s => s.day === day && s.bellId === bell.id);
-                    html += buildGridCell(match, selId, day, bell.id, true);
+                    html += buildGridCell(match, {type: 'section', value: selId}, day, bell.id, true);
                 });
                 html += `</tr>`;
             });
@@ -1613,17 +1661,11 @@
                 html += `<tr class="hover:bg-slate-50 transition"><td class="p-2 border font-semibold text-center align-middle bg-slate-50 whitespace-nowrap" style="border:1px solid #000;"><div class="font-bold text-[10px] text-slate-500 uppercase">${bell.name}</div><div class="text-[11px] text-slate-900">${formatMinutesTo12H(bell.startMins)} - ${formatMinutesTo12H(bell.endMins)}</div></td>`;
                 ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'].forEach(day => {
                     const match = slots.find(s => s.day === day && s.bellId === bell.id);
-                    if(teacher.unavailable === day) {
+                    if (teacher.unavailable === day) {
                         html += `<td class="p-2 border bg-slate-200 text-slate-400 italic text-center font-bold text-[10px]" style="border: 1px solid #aaa;">UNAVAILABLE</td>`;
-                    } else if(match) {
-                        const clr = getCategoryColor(match.subject);
-                        html += `
-                        <td class="p-2 border ${clr.bg} ${clr.border} text-center relative group" style="border: 1px solid #aaa;">
-                            <div class="font-bold ${clr.text} text-[11px]">${match.subject}</div>
-                            <div class="text-[9px] text-slate-700 mt-0.5">${getSectionName(match.sectionId)}</div>
-                            <button onclick="deleteSlot('${match.id}')" class="exclude-from-export absolute top-1 right-1 opacity-0 group-hover:opacity-100 bg-white shadow text-red-500 rounded p-0.5 transition"><i data-lucide="x" class="w-3 h-3"></i></button>
-                        </td>`;
-                    } else { html += `<td class="p-2 border text-slate-300 italic text-center" style="border: 1px solid #ddd;">-</td>`; }
+                    } else {
+                        html += buildGridCell(match, { type: 'teacher', value: selId }, day, bell.id, true);
+                    }
                 });
                 html += `</tr>`;
             });
@@ -1646,14 +1688,7 @@
                 html += `<tr><td class="p-2 border text-center bg-slate-50" style="border:1px solid #000;"><div class="font-bold text-[10px] text-slate-500 uppercase">${bell.name}</div><div class="text-[11px] font-semibold">${formatMinutesTo12H(bell.startMins)} - ${formatMinutesTo12H(bell.endMins)}</div></td>`;
                 ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'].forEach(day => {
                     const match = slots.find(s => s.day === day && s.bellId === bell.id);
-                    if(match) {
-                        html += `
-                        <td class="p-2 border bg-amber-50 text-center relative group" style="border: 1px solid #aaa;">
-                            <div class="font-bold text-amber-900 text-[11px]">${getSectionName(match.sectionId)}</div>
-                            <div class="text-[9px] text-slate-600 mt-0.5">${match.subject} (${getTeacherName(match.teacherId)})</div>
-                            <button onclick="deleteSlot('${match.id}')" class="exclude-from-export absolute top-1 right-1 opacity-0 group-hover:opacity-100 bg-white shadow text-red-500 rounded p-0.5 transition"><i data-lucide="x" class="w-3 h-3"></i></button>
-                        </td>`;
-                    } else { html += `<td class="p-2 border text-slate-300 italic text-center" style="border: 1px solid #ddd;">-</td>`; }
+                    html += buildGridCell(match, { type: 'room', value: selId }, day, bell.id, true);
                 });
                 html += `</tr>`;
             });
@@ -1680,7 +1715,7 @@
                 </td>`;
                 sections.forEach(sec => {
                     const match = daySlots.find(s => s.sectionId === sec.id && s.bellId === bell.id);
-                    bodyHTML += buildGridCell(match, sec.id, day, bell.id, true);
+                    bodyHTML += buildGridCell(match, {type: 'section', value: sec.id}, day, bell.id, true);
                 });
                 bodyHTML += `</tr>`;
             });
@@ -1795,13 +1830,39 @@
 
         // ================= UNIVERSAL DOM EXPORT =================
         const exportMap = { 'export-classroom': 'Classroom_Program', 'export-teacher': 'Teachers_Program', 'export-room': 'Room_Schedule', 'export-master': 'Master_Matrix' };
+        // Reliable PDF: render an HTML string (already styled) into one document, 0.5in margins
+        function renderHtmlToPdf(innerHtml, filename, singlePage = false) {
+            if (typeof html2pdf === 'undefined') { showModal('Error', 'PDF library not loaded.', 'alert-triangle', 'red'); return; }
+
+            const temp = document.createElement('div');
+            // Off-screen but RENDERED (never display:none) + explicit width so wide tables lay out
+            temp.style.cssText = 'position:absolute;left:-10000px;top:0;width:1100px;background:#ffffff;padding:0;font-family:Arial,sans-serif;';
+            temp.innerHTML = innerHtml;
+            document.body.appendChild(temp);
+
+            const opt = {
+                margin: [0.5, 0.5, 0.5, 0.5],
+                filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, backgroundColor: '#ffffff', windowWidth: 1100, useCORS: true },
+                jsPDF: { unit: 'in', format: 'legal', orientation: 'landscape' },
+                pagebreak: singlePage ? { mode: [] } : { mode: ['css', 'legacy'] }
+            };
+
+            // Wait two frames so layout/fonts paint before capture (fixes empty PDFs)
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                html2pdf().set(opt).from(temp).save()
+                    .then(() => temp.remove())
+                    .catch((e) => { console.error('PDF error:', e); temp.remove(); showModal('PDF Error', 'Failed to generate PDF.', 'alert-octagon', 'red'); });
+            }));
+        }
+
         function triggerExport(format) {
             const exId = `export-${activeView}`; if (!document.getElementById(exId)) return;
             const baseFile = exportMap[exId]; const header = document.getElementById(`print-header-${activeView}`);
             if (header) header.style.display = 'block';
             const clone = document.getElementById(exId).cloneNode(true);
             if (header) header.style.display = 'none';
-            clone.querySelectorAll('.exclude-from-export').forEach(b => b.remove());
             const file = `${baseFile}_${Date.now()}`;
 
             if (format === 'docx') {
@@ -1812,14 +1873,390 @@
                 const tbl = clone.querySelector('table'); tbl.querySelectorAll('th, td').forEach(c => c.innerHTML = c.innerText.replace(/\n/g, ' - '));
                 XLSX.writeFile(XLSX.utils.table_to_book(tbl, {raw: true}), file + (format==='xlsx'?'.xlsx':'.csv'));
             } else if (format === 'pdf') {
-                const temp = document.createElement('div'); temp.style.cssText = 'position:absolute;left:-9999px;top:0;width:1050px;background:white;padding:30px;';
-                temp.appendChild(clone); document.body.appendChild(temp);
-                html2pdf().set({ margin: 0.5, filename: file+'.pdf', image: { type:'jpeg', quality:0.98 }, html2canvas: { scale:2, backgroundColor:'#fff' }, jsPDF: { unit:'in', format:'legal', orientation:'landscape' } }).from(temp).save().then(() => temp.remove());
+                // Use single-page rendering for current view (scale to fit)
+                renderHtmlToPdf(clone.outerHTML, file + '.pdf', true);
             }
         }
 
-        // ================= DEMO DATA LOADER & RESET =================
-        function deleteSlot(id) { schedules = schedules.filter(s => s.id !== id); refreshUI(); }
+        // Current-only PDF for one entity, built from data (not a DOM clone) -> never blank
+        function exportCurrentPdf(doc) {
+            if (bellSchedule.length === 0) { showModal('Cannot Export', 'Configure a Bell Schedule first.', 'alert-triangle', 'amber'); return; }
+
+            let entity, html;
+            if (doc === 'teacher') {
+                const sel = document.getElementById('teacher-program-select');
+                entity = teachers.find(t => sel && sel.value && t.id === sel.value);
+                if (!entity) { showModal('No Teacher', 'Select a teacher first.', 'info', 'amber'); return; }
+                html = buildProgramHTML('teacher', entity);
+            } else {
+                const sel = document.getElementById('classroom-section-select');
+                entity = sections.find(s => sel && sel.value && s.id === sel.value);
+                if (!entity) { showModal('No Section', 'Select a section first.', 'info', 'amber'); return; }
+                html = buildProgramHTML('classroom', entity);
+            }
+            // single page for one program
+            renderHtmlToPdf(`<div style="padding:10px;">${html.replace('page-break-after: always','')}</div>`,
+                `${doc === 'teacher' ? 'Teacher' : 'Classroom'}_Program_${Date.now()}.pdf`, true);
+        }
+
+        // All programs PDF (one per page)
+        function exportAllPdf(doc) {
+            if (bellSchedule.length === 0) { showModal('Cannot Export', 'Configure a Bell Schedule first.', 'alert-triangle', 'amber'); return; }
+            const list = getNonEmptyEntities(doc);
+            if (list.length === 0) { showModal('Nothing to Export', `No ${doc === 'teacher' ? 'teachers' : 'sections'} with classes.`, 'info', 'amber'); return; }
+            const html = list.map(e => buildProgramHTML(doc, e)).join('');
+            renderHtmlToPdf(html, `All_${doc === 'teacher' ? 'Teachers' : 'Classroom'}_Programs_${Date.now()}.pdf`, false);
+        }
+
+        // ================= BULK EXPORT (ALL TEACHERS / ALL CLASSROOMS) =================
+        const DAYS_ORDER = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'];
+
+        function getNonEmptyEntities(kind) {
+            if (kind === 'teacher') return teachers.filter(t => schedules.some(s => s.teacherId === t.id));
+            return sections.filter(sec => schedules.some(s => s.sectionId === sec.id));
+        }
+
+        function buildProgramMatrix(kind, entity) {
+            const bells = [...bellSchedule].sort((a, b) => a.startMins - b.startMins);
+            const rows = [['TIME / PERIOD', ...DAYS_ORDER]];
+            bells.forEach(bell => {
+                const timeLabel = `${bell.name} (${formatMinutesTo12H(bell.startMins)} - ${formatMinutesTo12H(bell.endMins)})`;
+                const row = [timeLabel];
+                DAYS_ORDER.forEach(day => {
+                    let cellText = '-';
+                    if (kind === 'teacher') {
+                        if (entity.unavailable === day) { row.push('UNAVAILABLE'); return; }
+                        const m = schedules.find(s => s.teacherId === entity.id && s.day === day && s.bellId === bell.id);
+                        if (m) cellText = `${m.subject} | ${getSectionName(m.sectionId)}${m.roomId !== 'Any' ? ' | ' + getRoomName(m.roomId) : ''}`;
+                    } else {
+                        const m = schedules.find(s => s.sectionId === entity.id && s.day === day && s.bellId === bell.id);
+                        if (m) cellText = `${m.subject} | ${getTeacherName(m.teacherId)}${m.roomId !== 'Any' ? ' | ' + getRoomName(m.roomId) : ''}`;
+                    }
+                    row.push(cellText);
+                });
+                rows.push(row);
+            });
+            return rows;
+        }
+
+        function buildProgramHTML(kind, entity) {
+            const bells = [...bellSchedule].sort((a, b) => a.startMins - b.startMins);
+            const title = kind === 'teacher'
+                ? `TEACHER'S PROGRAM - ${entity.name}`
+                : `CLASSROOM PROGRAM - ${entity.name}`;
+            const sub = kind === 'teacher'
+                ? `Specialization: ${entity.major || 'N/A'} &nbsp;|&nbsp; Unavailable: ${entity.unavailable || 'None'}`
+                : `Grade ${entity.grade || ''} &nbsp;|&nbsp; Adviser: ${entity.adviser || 'N/A'}`;
+
+            let body = '';
+            bells.forEach(bell => {
+                body += `<tr><td style="border:1px solid #000;padding:6px;background:#f1f5f9;font-weight:bold;white-space:nowrap;">${bell.name}<br><span style="font-weight:normal;font-size:9px;">${formatMinutesTo12H(bell.startMins)} - ${formatMinutesTo12H(bell.endMins)}</span></td>`;
+                DAYS_ORDER.forEach(day => {
+                    if (kind === 'teacher' && entity.unavailable === day) {
+                        body += `<td style="border:1px solid #aaa;padding:6px;background:#e2e8f0;color:#94a3b8;font-style:italic;text-align:center;">UNAVAILABLE</td>`;
+                        return;
+                    }
+                    const m = kind === 'teacher'
+                        ? schedules.find(s => s.teacherId === entity.id && s.day === day && s.bellId === bell.id)
+                        : schedules.find(s => s.sectionId === entity.id && s.day === day && s.bellId === bell.id);
+                    if (m) {
+                        const clr = getCategoryColor(m.subject);
+                        const second = kind === 'teacher' ? getSectionName(m.sectionId) : getTeacherName(m.teacherId);
+                        const room = m.roomId !== 'Any' ? `<div style="font-size:8px;color:#64748b;">${getRoomName(m.roomId)}</div>` : '';
+                        body += `<td style="border:1px solid #aaa;padding:6px;text-align:center;"><div style="font-weight:bold;font-size:11px;">${m.subject}</div><div style="font-size:9px;color:#475569;">${second}</div>${room}</td>`;
+                    } else {
+                        body += `<td style="border:1px solid #ddd;padding:6px;text-align:center;color:#cbd5e1;">-</td>`;
+                    }
+                });
+                body += `</tr>`;
+            });
+
+            return `
+            <div style="page-break-after: always;">
+                <div style="text-align:center;margin-bottom:8px;">
+                    <h4 style="margin:0;font-size:12px;font-weight:normal;">Republic of the Philippines</h4>
+                    <h4 style="margin:0;font-size:14px;font-weight:bold;">Department of Education</h4>
+                    <h2 style="margin:6px 0 2px;font-size:16px;font-weight:bold;">${title}</h2>
+                    <p style="margin:0;font-size:10px;color:#555;">${sub}</p>
+                </div>
+                <table style="width:100%;border-collapse:collapse;font-size:11px;text-align:center;">
+                    <thead><tr style="background:#0f172a;color:#fff;">
+                        <th style="border:1px solid #000;padding:6px;text-align:left;">TIME / PERIOD</th>
+                        ${DAYS_ORDER.map(d => `<th style="border:1px solid #000;padding:6px;">${d}</th>`).join('')}
+                    </tr></thead>
+                    <tbody>${body}</tbody>
+                </table>
+            </div>`;
+        }
+
+        function bulkExport(kind, format) {
+            if (typeof XLSX === 'undefined') { showModal('Error', 'Spreadsheet library is not loaded.', 'alert-triangle', 'red'); return; }
+            if (bellSchedule.length === 0) { showModal('Cannot Export', 'Configure a Bell Schedule first.', 'alert-triangle', 'amber'); return; }
+
+            const entities = getNonEmptyEntities(kind);
+            if (entities.length === 0) {
+                showModal('Nothing to Export', `No ${kind === 'teacher' ? 'teachers' : 'sections'} have scheduled classes yet.`, 'info', 'amber');
+                return;
+            }
+
+            const label = kind === 'teacher' ? 'All_Teachers_Programs' : 'All_Classroom_Programs';
+            const fileBase = `${label}_${Date.now()}`;
+
+            if (format === 'xlsx') {
+                const wb = XLSX.utils.book_new();
+                const used = {};
+                entities.forEach(entity => {
+                    const ws = XLSX.utils.aoa_to_sheet(buildProgramMatrix(kind, entity));
+                    ws['!cols'] = [{ wch: 22 }, { wch: 26 }, { wch: 26 }, { wch: 26 }, { wch: 26 }, { wch: 26 }];
+                    let name = entity.name.replace(/[\\\/\?\*\[\]:]/g, ' ').substring(0, 28);
+                    let n = name; let i = 1;
+                    while (used[n]) { n = `${name.substring(0, 25)}_${i++}`; }
+                    used[n] = true;
+                    XLSX.utils.book_append_sheet(wb, ws, n || `Sheet${i}`);
+                });
+                XLSX.writeFile(wb, fileBase + '.xlsx');
+                showModal('Bulk Export Complete', `Exported ${entities.length} ${kind === 'teacher' ? 'teacher' : 'classroom'} program(s) as separate sheets.`, 'file-spreadsheet', 'emerald');
+
+            } else if (format === 'pdf') {
+                const wrapper = document.createElement('div');
+                wrapper.innerHTML = entities.map(entity => buildProgramHTML(kind, entity)).join('');
+                renderHtmlToPdf(wrapper.innerHTML, fileBase + '.pdf', false);
+                showModal('Generating PDF', `Compiling ${entities.length} ${kind === 'teacher' ? 'teacher' : 'classroom'} program(s), one document...`, 'file-text', 'blue');
+            }
+        }
+
+        // ================= COMBINED EXPORT (ALL CLASSROOMS + ALL TEACHERS, ONE PDF) =================
+        function bulkExportAll() {
+            if (typeof html2pdf === 'undefined') { showModal('Error', 'PDF library is not loaded.', 'alert-triangle', 'red'); return; }
+            if (bellSchedule.length === 0) { showModal('Cannot Export', 'Configure a Bell Schedule first.', 'alert-triangle', 'amber'); return; }
+
+            const sectionEntities = getNonEmptyEntities('classroom');
+            const teacherEntities = getNonEmptyEntities('teacher');
+
+            if (sectionEntities.length === 0 && teacherEntities.length === 0) {
+                showModal('Nothing to Export', 'No teachers or sections have scheduled classes yet.', 'info', 'amber');
+                return;
+            }
+
+            const divider = (text) => `
+                <div style="page-break-after: always; display:flex; align-items:center; justify-content:center; height:600px;">
+                    <div style="text-align:center;">
+                        <h4 style="margin:0;font-size:14px;font-weight:normal;color:#555;">Department of Education</h4>
+                        <h1 style="margin:10px 0;font-size:28px;font-weight:bold;color:#0f172a;letter-spacing:1px;">${text}</h1>
+                    </div>
+                </div>`;
+
+            let html = '';
+            if (sectionEntities.length > 0) {
+                html += divider('CLASSROOM PROGRAMS');
+                html += sectionEntities.map(e => buildProgramHTML('classroom', e)).join('');
+            }
+            if (teacherEntities.length > 0) {
+                html += divider("TEACHERS' PROGRAMS");
+                html += teacherEntities.map(e => buildProgramHTML('teacher', e)).join('');
+            }
+
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = html;
+            renderHtmlToPdf(wrapper.innerHTML, `Complete_School_Schedule_${Date.now()}.pdf`, false);
+
+            showModal('Generating Complete PDF',
+                `Compiling ${sectionEntities.length} classroom program(s) and ${teacherEntities.length} teacher program(s) into one document...`,
+                'file-text', 'blue');
+        }
+
+        // ================= EXPORT SCOPE (CURRENT vs ALL) =================
+        let exportScope = 'current'; // 'current' | 'all'
+
+        // Maps the active view to a human-readable program name
+        function getViewProgramName() {
+            switch (activeView) {
+                case 'classroom': return 'Classroom Program';
+                case 'teacher':   return "Teacher's Program";
+                case 'room':      return 'Room Schedule';
+                case 'master':    return 'Master Grid';
+                default:          return 'Program';
+            }
+        }
+
+        function updateExportScopeLabel() {
+            // No-op: export label removed from UI, but keep function call safe.
+        }
+
+        function setExportScope(scope) {
+            exportScope = scope;
+            const cur = document.getElementById('scope-btn-current');
+            const all = document.getElementById('scope-btn-all');
+            const active = 'px-2.5 py-1 text-[10px] font-bold rounded-md transition bg-white text-blue-700 shadow-sm border border-slate-200';
+            const idle = 'px-2.5 py-1 text-[10px] font-bold rounded-md transition text-slate-500 hover:bg-white';
+            if (cur) cur.className = scope === 'current' ? active : idle;
+            if (all) all.className = scope === 'all' ? active : idle;
+            updateExportScopeLabel();
+        }
+
+        function exportScoped(format) {
+            const supportsAll = (activeView === 'classroom' || activeView === 'teacher');
+
+            if (exportScope === 'all' && supportsAll) {
+                const kind = activeView;
+                if (format === 'docx') { bulkExportDocx(kind); return; }
+                bulkExport(kind, format);
+                return;
+            }
+
+            triggerExport(format);
+        }
+
+        // ================= EXPORT OPTIONS POPUP =================
+        let pendingExport = { format: null, doc: 'classroom', scope: 'current' };
+
+        function openExportOptions(format) {
+            pendingExport.format = format;
+            pendingExport.doc = (activeView === 'teacher') ? 'teacher' : 'classroom';
+            pendingExport.scope = 'current';
+            selectExportDoc(pendingExport.doc);
+            selectExportScopeOpt('current');
+
+            document.getElementById('export-options-format-note').textContent =
+                `Format: ${format.toUpperCase()} — choose the document and scope to export.`;
+            document.getElementById('export-options-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeExportOptions() { document.getElementById('export-options-modal').classList.add('hidden'); }
+
+        function selectExportDoc(doc) {
+            pendingExport.doc = doc;
+            document.querySelectorAll('.export-doc-opt').forEach(b => {
+                const on = b.dataset.doc === doc;
+                b.classList.toggle('border-blue-400', on && doc === 'classroom');
+                b.classList.toggle('bg-blue-50', on && doc === 'classroom');
+                b.classList.toggle('border-indigo-400', on && doc === 'teacher');
+                b.classList.toggle('bg-indigo-50', on && doc === 'teacher');
+                if (!on) { b.classList.remove('border-blue-400','bg-blue-50','border-indigo-400','bg-indigo-50'); b.classList.add('border-slate-200'); }
+                else { b.classList.remove('border-slate-200'); }
+            });
+        }
+
+        function selectExportScopeOpt(scope) {
+            pendingExport.scope = scope;
+            document.querySelectorAll('.export-scope-opt').forEach(b => {
+                const on = b.dataset.scope === scope;
+                b.classList.toggle('border-blue-400', on);
+                b.classList.toggle('bg-blue-50', on);
+                b.classList.toggle('border-slate-200', !on);
+            });
+        }
+
+        function confirmExport() {
+            const { format, doc, scope } = pendingExport;
+            closeExportOptions();
+
+            if (format === 'pdf') {
+                if (scope === 'all') exportAllPdf(doc);
+                else exportCurrentPdf(doc);
+                return;
+            }
+            if (format === 'docx') {
+                if (scope === 'all') bulkExportDocx(doc);
+                else { switchToDocView(doc); requestAnimationFrame(() => requestAnimationFrame(() => triggerExport('docx'))); }
+                return;
+            }
+            // xlsx
+            if (scope === 'all') bulkExport(doc, 'xlsx');
+            else { switchToDocView(doc); requestAnimationFrame(() => requestAnimationFrame(() => triggerExport('xlsx'))); }
+        }
+
+        function switchToDocView(doc) {
+            const v = (doc === 'teacher') ? 'teacher' : 'classroom';
+            if (activeView !== v) switchView(v);
+        }
+
+        function bulkExportDocx(kind) {
+            if (bellSchedule.length === 0) { showModal('Cannot Export', 'Configure a Bell Schedule first.', 'alert-triangle', 'amber'); return; }
+            const entities = getNonEmptyEntities(kind);
+            if (entities.length === 0) { showModal('Nothing to Export', `No ${kind === 'teacher' ? 'teachers' : 'sections'} have scheduled classes yet.`, 'info', 'amber'); return; }
+
+            const inner = entities.map(e => buildProgramHTML(kind, e)).join('<br style="page-break-before:always;">');
+            const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Programs</title></head><body>${inner}</body></html>`;
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob(['\ufeff', html], { type: 'application/msword' }));
+            a.download = `All_${kind === 'teacher' ? 'Teachers' : 'Classroom'}_Programs_${Date.now()}.doc`;
+            a.click();
+            showModal('Bulk Export Complete', `Exported ${entities.length} ${kind} program(s) to one Word document.`, 'check', 'blue');
+        }
+
+        function openEditSlotModal(slotId) {
+            const slot = schedules.find(s => s.id === slotId);
+            if (!slot) return;
+            document.getElementById('edit-slot-id').value = slotId;
+
+            const fill = (id, arr, valueKey, labelFn, current) => {
+                const el = document.getElementById(id);
+                el.innerHTML = arr.map(i => `<option value="${i[valueKey]}">${labelFn(i)}</option>`).join('');
+                el.value = current;
+            };
+            fill('edit-slot-section', sections, 'id', s => s.name, slot.sectionId);
+            fill('edit-slot-teacher', teachers, 'id', t => t.name, slot.teacherId);
+
+            const subEl = document.getElementById('edit-slot-subject');
+            subEl.innerHTML = subjects.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+            subEl.value = slot.subject;
+
+            const roomEl = document.getElementById('edit-slot-room');
+            roomEl.innerHTML = `<option value="Any">TBA / Any Standard Room</option>` + rooms.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+            roomEl.value = slot.roomId || 'Any';
+
+            document.getElementById('edit-slot-day').value = slot.day;
+
+            const bellEl = document.getElementById('edit-slot-bell');
+            bellEl.innerHTML = [...bellSchedule].sort((a, b) => a.startMins - b.startMins)
+                .map(b => `<option value="${b.id}">${b.name} (${formatMinutesTo12H(b.startMins)} - ${formatMinutesTo12H(b.endMins)})</option>`).join('');
+            bellEl.value = slot.bellId;
+
+            document.getElementById('edit-slot-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeEditSlotModal() { document.getElementById('edit-slot-modal').classList.add('hidden'); }
+
+        function saveEditSlot(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-slot-id').value;
+            const idx = schedules.findIndex(s => s.id === id);
+            if (idx < 0) return;
+
+            const bellId = document.getElementById('edit-slot-bell').value;
+            const bell = bellSchedule.find(b => b.id === bellId);
+            if (!bell) return;
+
+            const candidate = {
+                ...schedules[idx],
+                sectionId: document.getElementById('edit-slot-section').value,
+                subject: document.getElementById('edit-slot-subject').value,
+                teacherId: document.getElementById('edit-slot-teacher').value,
+                roomId: document.getElementById('edit-slot-room').value,
+                day: document.getElementById('edit-slot-day').value,
+                bellId,
+                startTime: bell.startTime, endTime: bell.endTime,
+                startMins: bell.startMins, endMins: bell.endMins
+            };
+
+            const overlap = detectSingleConflict(candidate, id);
+            if (overlap.hasConflict) { showModal('Collision Guard Triggered', overlap.reason, 'shield-alert', 'red'); return; }
+
+            schedules[idx] = candidate;
+            closeEditSlotModal();
+            refreshUI();
+            showModal('Slot Updated', `Schedule block reassigned successfully.`, 'check', 'emerald');
+        }
+
+        function deleteSlotFromModal() {
+            const id = document.getElementById('edit-slot-id').value;
+            schedules = schedules.filter(s => s.id !== id);
+            closeEditSlotModal();
+            refreshUI();
+        }
         
         // Confirmation Dialogue Wrapper for Clear All Data
         function clearAllData() {
@@ -1929,5 +2366,43 @@
 
         function closeModal() { document.getElementById('general-modal').classList.add('hidden'); }
     </script>
+
+    <div id="export-options-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[70] flex items-center justify-center hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xl max-w-sm w-full m-4 space-y-4 chat-animate">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3 text-blue-600">
+                    <div class="bg-blue-50 p-2 rounded-xl"><i data-lucide="file-output" class="w-6 h-6"></i></div>
+                    <h3 class="text-base font-bold text-slate-900">Export Document</h3>
+                </div>
+                <button onclick="closeExportOptions()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-xs text-slate-500" id="export-options-format-note">Choose the document to export.</p>
+
+            <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1.5">Document Type</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" data-doc="classroom" onclick="selectExportDoc('classroom')" class="export-doc-opt flex flex-col items-center gap-1 p-3 rounded-xl border-2 border-slate-200 hover:border-blue-400 transition text-xs font-bold text-slate-700">
+                        <i data-lucide="grid" class="w-5 h-5 text-blue-600"></i> Classroom Program
+                    </button>
+                    <button type="button" data-doc="teacher" onclick="selectExportDoc('teacher')" class="export-doc-opt flex flex-col items-center gap-1 p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 transition text-xs font-bold text-slate-700">
+                        <i data-lucide="user" class="w-5 h-5 text-indigo-600"></i> Teacher's Program
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1.5">Scope</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" data-scope="current" onclick="selectExportScopeOpt('current')" class="export-scope-opt p-2.5 rounded-xl border-2 border-blue-400 bg-blue-50 transition text-xs font-bold text-slate-700">Current Only</button>
+                    <button type="button" data-scope="all" onclick="selectExportScopeOpt('all')" class="export-scope-opt p-2.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 transition text-xs font-bold text-slate-700">All Programs</button>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-1">
+                <button onclick="closeExportOptions()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg transition border border-slate-200">Cancel</button>
+                <button onclick="confirmExport()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition shadow-sm flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i> Export</button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
